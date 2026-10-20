@@ -1,0 +1,7 @@
+
+
+- Panel tworzenia spotkania użytkownik - do zrobienia - Aktualne
+- Prototyp panelu tworzenia trasy dla użytkonika - do zrobienia
+
+
+- Administrator - Komentarze - usuwanie komentarzy
