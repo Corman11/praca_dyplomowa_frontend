@@ -1,0 +1,476 @@
+/* ==============================
+   GŁÓWNY OVERLAY
+============================== */
+
+
+
+
+/* ==============================
+   POPUP
+============================== */
+
+
+
+/* animacja otwie
+
+
+
+
+.header h2 {
+  margin: 0;
+
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+
+/* ==============================
+   FORMULARZ
+============================== */
+
+.popup form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  padding: 30px;
+}
+
+
+/* ==============================
+   LABEL
+============================== */
+
+.popup label {
+  display: flex;
+  flex-direction: column;
+
+  gap: 8px;
+
+  color: #334155;
+
+  font-size: 14px;
+  font-weight: 600;
+}
+
+
+/* ==============================
+   INPUT + TEXTAREA + SELECT
+============================== */
+
+.popup input[type="text"],
+.popup input[type="date"],
+.popup input[type="time"],
+.popup textarea,
+.popup select {
+  width: 100%;
+  box-sizing: border-box;
+
+  padding: 12px 14px;
+
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+
+  background: #f8fafc;
+
+  color: #0f172a;
+
+  font-family: inherit;
+  font-size: 15px;
+
+  outline: none;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+
+/* textarea */
+
+.popup textarea {
+  min-height: 130px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+
+/* focus */
+
+.popup input[type="text"]:focus,
+.popup input[type="date"]:focus,
+.popup input[type="time"]:focus,
+.popup textarea:focus,
+.popup select:focus {
+  background: #ffffff;
+
+  border-color: #22c55e;
+
+  box-shadow:
+    0 0 0 3px rgba(34, 197, 94, 0.13);
+}
+
+
+/* ==============================
+   SELECT
+============================== */
+
+.popup select {
+  cursor: pointer;
+  appearance: none;
+
+  background-image:
+    linear-gradient(45deg, transparent 50%, #64748b 50%),
+    linear-gradient(135deg, #64748b 50%, transparent 50%);
+
+  background-position:
+    calc(100% - 18px) 50%,
+    calc(100% - 13px) 50%;
+
+  background-size:
+    5px 5px,
+    5px 5px;
+
+  background-repeat: no-repeat;
+
+  padding-right: 40px;
+}
+
+
+/* ==============================
+   UPLOAD ZDJĘĆ
+============================== */
+
+.popup input[type="file"] {
+  width: 100%;
+  box-sizing: border-box;
+
+  padding: 14px;
+
+  border: 2px dashed #cbd5e1;
+  border-radius: 10px;
+
+  background: #f8fafc;
+
+  color: #64748b;
+
+  cursor: pointer;
+
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.popup input[type="file"]:hover {
+  border-color: #22c55e;
+  background: #f0fdf4;
+}
+
+
+/* ==============================
+   PODGLĄD ZDJĘĆ
+============================== */
+
+.imagePreview {
+  display: grid;
+
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  gap: 15px;
+
+  margin-top: -5px;
+}
+
+
+.imageItem {
+  overflow: hidden;
+
+  padding: 8px;
+
+  border: 1px solid #e2e8f0;
+
+  border-radius: 12px;
+
+  background: #f8fafc;
+
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.imageItem:hover {
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 8px 20px rgba(15, 23, 42, 0.10);
+}
+
+
+.imageItem img {
+  display: block;
+
+  width: 100%;
+  height: 150px;
+
+  object-fit: cover;
+
+  border-radius: 8px;
+}
+
+
+/* przycisk Usuń */
+
+.imageItem button {
+  width: 100%;
+
+  margin-top: 8px;
+
+  padding: 8px 10px;
+
+  border: 0;
+  border-radius: 7px;
+
+  background: #fee2e2;
+
+  color: #dc2626;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.imageItem button:hover {
+  background: #dc2626;
+  color: white;
+}
+
+
+/* ==============================
+   MAPA
+============================== */
+
+/*
+   BikeRouteMap jest komponentem zewnętrznym,
+   więc najlepiej nadać mu osobną sekcję.
+*/
+
+.popup form > div:has(iframe),
+.popup form > div:has(.leaflet-container) {
+  width: 100%;
+}
+
+
+/* ==============================
+   PRZYCISKI
+============================== */
+
+.buttons {
+  display: flex;
+
+  justify-content: flex-end;
+
+  gap: 12px;
+
+  margin-top: 5px;
+
+  padding-top: 22px;
+
+  border-top: 1px solid #e2e8f0;
+}
+
+
+.buttons button {
+  min-width: 220px;
+
+  padding: 13px 22px;
+
+  border: none;
+  border-radius: 9px;
+
+  background: linear-gradient(
+    135deg,
+    #16a34a,
+    #22c55e
+  );
+
+  color: white;
+
+  font-family: inherit;
+
+  font-size: 15px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  box-shadow:
+    0 5px 14px rgba(34, 197, 94, 0.25);
+
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    opacity 0.15s ease;
+}
+
+.buttons button:hover {
+  transform: translateY(-1px);
+
+  box-shadow:
+    0 8px 20px rgba(34, 197, 94, 0.32);
+}
+
+.buttons button:active {
+  transform: translateY(0);
+}
+
+.buttons button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+
+/* ==============================
+   SCROLLBAR POPUPU
+============================== */
+
+.popup::-webkit-scrollbar {
+  width: 8px;
+}
+
+.popup::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+.popup::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+
+.popup::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+
+/* ==============================
+   RESPONSIVE
+============================== */
+
+@media (max-width: 700px) {
+  .overlay {
+    align-items: flex-start;
+
+    padding: 15px;
+  }
+
+  .popup {
+    max-height: 95vh;
+
+    border-radius: 14px;
+  }
+
+  .header {
+    padding: 20px;
+
+    border-radius: 14px 14px 0 0;
+  }
+
+  .header h2 {
+    font-size: 21px;
+  }
+
+  .popup form {
+    padding: 20px;
+
+    gap: 20px;
+  }
+
+  .imagePreview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .buttons {
+    flex-direction: column;
+  }
+
+  .buttons button {
+    width: 100%;
+  }
+}
+
+
+@media (max-width: 450px) {
+  .overlay {
+    padding: 0;
+  }
+
+  .popup {
+    width: 100%;
+    min-height: 100vh;
+
+    max-height: 100vh;
+
+    border-radius: 0;
+  }
+
+  .header {
+    border-radius: 0;
+  }
+
+  .imagePreview {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+.formLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 30px;
+
+  padding: 30px;
+}
+
+.formSection,
+.mapSection {
+  min-width: 0;
+}
+
+.formSection {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.mapSection {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.sectionTitle {
+  margin-bottom: 5px;
+}
+
+.sectionTitle h3 {
+  margin: 0 0 5px;
+
+  color: #0f172a;
+
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.sectionTitle p {
+  margin: 0;
+
+  color: #64748b;
+
+  font-size: 13px;
+  line-height: 1.5;
+}

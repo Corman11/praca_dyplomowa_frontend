@@ -168,3 +168,546 @@
 
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
 }
+
+
+
+
+
+
+/* Lista */
+.userRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 15px 20px;
+  margin-bottom: 10px;
+
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+
+  box-sizing: border-box;
+
+  transition: 0.2s ease;
+
+  /* ważne przy react-window */
+  width: 100%;
+}
+
+.userRow:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transform: translateY(-1px);
+}
+
+.userInfo {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+
+  min-width: 0;
+}
+
+.avatar {
+  width: 45px;
+  height: 45px;
+
+  border-radius: 50%;
+
+  background: #001b93;
+  color: white;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 18px;
+  font-weight: bold;
+
+  flex-shrink: 0;
+}
+
+.userData h3 {
+  margin: 0 0 4px 0;
+  font-size: 16px;
+  color: #222;
+}
+
+.userData p {
+  margin: 0;
+  color: #777;
+  font-size: 14px;
+}
+
+.date {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  min-width: 140px;
+}
+
+.date span {
+  font-size: 12px;
+  color: #999;
+}
+
+.date strong {
+  font-size: 14px;
+  color: #333;
+}
+
+.removeBtn {
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+
+  background-color: #ef4444;
+
+  padding: 9px 14px;
+
+  transition: background-color 0.2s ease;
+}
+
+.removeBtn:hover {
+  background-color: #b91c1c;
+}
+
+
+
+.userDashboard {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 30px;
+  box-sizing: border-box;
+}
+
+.dashboardHeader {
+  margin-bottom: 30px;
+}
+
+.dashboardHeader h1 {
+  margin: 0;
+  font-size: 30px;
+  color: #222;
+}
+
+.dashboardHeader p {
+  margin-top: 8px;
+  color: #777;
+}
+
+
+/* =========================
+   SZYBKIE AKCJE
+========================= */
+
+.actionsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-bottom: 35px;
+}
+
+.actionCard {
+  display: flex;
+  gap: 15px;
+
+  padding: 22px;
+
+  background: white;
+
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+
+  transition: 0.2s;
+}
+
+.actionCard:hover {
+  transform: translateY(-3px);
+
+  box-shadow: 0 7px 20px rgba(0, 0, 0, 0.09);
+}
+
+.actionIcon {
+  width: 48px;
+  height: 48px;
+
+  border-radius: 12px;
+
+  background: #eef2ff;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 22px;
+
+  flex-shrink: 0;
+}
+
+.actionContent {
+  flex: 1;
+}
+
+.actionContent h2 {
+  margin: 0 0 7px;
+
+  font-size: 17px;
+}
+
+.actionContent p {
+  margin: 0 0 18px;
+
+  color: #777;
+
+  font-size: 14px;
+
+  line-height: 1.4;
+}
+
+
+/* =========================
+   PRZYCISKI
+========================= */
+
+.primaryBtn,
+.secondaryBtn {
+  border: none;
+  border-radius: 8px;
+
+  padding: 9px 14px;
+
+  cursor: pointer;
+
+  font-size: 14px;
+
+  transition: 0.2s;
+}
+
+.primaryBtn {
+  background: #001b93;
+  color: white;
+}
+
+.primaryBtn:hover {
+  background: #00136d;
+}
+
+.secondaryBtn {
+  background: #eef2f7;
+  color: #333;
+}
+
+.secondaryBtn:hover {
+  background: #dfe5ed;
+}
+
+
+/* =========================
+   SEKCJE
+========================= */
+
+.dashboardSection {
+  background: white;
+
+  border: 1px solid #e5e7eb;
+
+  border-radius: 14px;
+
+  padding: 25px;
+
+  margin-bottom: 25px;
+
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
+}
+
+.sectionHeader {
+  display: flex;
+
+  justify-content: space-between;
+  align-items: center;
+
+  margin-bottom: 20px;
+}
+
+.sectionHeader h2 {
+  margin: 0 0 5px;
+
+  font-size: 20px;
+}
+
+.sectionHeader p {
+  margin: 0;
+
+  color: #777;
+
+  font-size: 14px;
+}
+
+.counter {
+  min-width: 30px;
+  height: 30px;
+
+  padding: 0 10px;
+
+  border-radius: 20px;
+
+  background: #001b93;
+  color: white;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-weight: bold;
+}
+
+
+/* =========================
+   PUSTE SEKCJE
+========================= */
+
+.emptyBox {
+  min-height: 120px;
+
+  border: 2px dashed #e2e5e9;
+
+  border-radius: 10px;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  color: #888;
+
+  text-align: center;
+}
+
+.emptyBox h3 {
+  margin: 10px 0 5px;
+
+  color: #555;
+}
+
+.emptyBox p {
+  margin: 0;
+
+  font-size: 14px;
+}
+
+.emptyIcon {
+  font-size: 30px;
+}
+
+
+/* =========================
+   LISTA ZAPROSZEŃ
+========================= */
+
+.invitationsList {
+  width: 100%;
+}
+
+
+/* =========================
+   POJEDYNCZE ZAPROSZENIE
+========================= */
+
+.invitationRow {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  width: 100%;
+
+  padding: 15px;
+
+  box-sizing: border-box;
+
+  border-bottom: 1px solid #e5e7eb;
+
+  background: white;
+}
+
+.invitationRow:hover {
+  background: #fafafa;
+}
+
+.invitationInfo {
+  display: flex;
+
+  align-items: center;
+
+  gap: 15px;
+
+  min-width: 0;
+}
+
+.meetingIcon {
+  width: 45px;
+  height: 45px;
+
+  background: #eef2ff;
+
+  border-radius: 10px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 20px;
+
+  flex-shrink: 0;
+}
+
+.invitationInfo h3 {
+  margin: 0 0 7px;
+
+  font-size: 16px;
+}
+
+.invitationInfo p {
+  margin: 4px 0;
+
+  color: #777;
+
+  font-size: 13px;
+}
+
+
+/* =========================
+   STATUS
+========================= */
+
+.invitationActions {
+  display: flex;
+
+  align-items: center;
+
+  gap: 15px;
+}
+
+.pending {
+  background: #fff4cc;
+
+  color: #8a6500;
+
+  padding: 6px 10px;
+
+  border-radius: 20px;
+
+  font-size: 12px;
+
+  font-weight: bold;
+}
+
+.status {
+  background: #e8f5e9;
+
+  color: #2e7d32;
+
+  padding: 6px 10px;
+
+  border-radius: 20px;
+
+  font-size: 12px;
+
+  font-weight: bold;
+}
+
+
+/* =========================
+   PRZYCISKI ZAPROSZENIA
+========================= */
+
+.invitationButtons {
+  display: flex;
+
+  gap: 8px;
+}
+
+.acceptBtn,
+.rejectBtn {
+  border: none;
+
+  border-radius: 7px;
+
+  padding: 8px 12px;
+
+  cursor: pointer;
+
+  font-size: 13px;
+
+  transition: 0.2s;
+}
+
+.acceptBtn {
+  background: #e8f5e9;
+  color: #237a27;
+}
+
+.acceptBtn:hover {
+  background: #c8e6c9;
+}
+
+.rejectBtn {
+  background: #ffebee;
+  color: #c62828;
+}
+
+.rejectBtn:hover {
+  background: #ffcdd2;
+}
+
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 900px) {
+  .actionsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .invitationRow {
+    align-items: flex-start;
+
+    flex-direction: column;
+
+    gap: 15px;
+  }
+
+  .invitationActions {
+    width: 100%;
+
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 600px) {
+  .userDashboard {
+    padding: 15px;
+  }
+
+  .dashboardHeader h1 {
+    font-size: 24px;
+  }
+
+  .dashboardSection {
+    padding: 15px;
+  }
+
+  .invitationButtons {
+    flex-direction: column;
+  }
+}

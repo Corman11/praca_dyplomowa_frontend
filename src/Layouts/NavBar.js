@@ -22,22 +22,22 @@ export default function Navbar({ onLogout }) {
     <nav className={styles.navbar}>
       <div className={styles.left}>
         <Link to="/" className={styles.logo}>
-          Klub Rowerowy BYD
+          Aplikacja SZLAKI ROWEROWE
         </Link>
       </div>
 
       {isAuthenticated ? (
         <>
           <div className={styles.center}>
-            <Link to="/my-recipies">Moje przepisy</Link>
-            <Link to="/create-recipie">Dodaj przepis</Link>
+            <Link to="/me">Mój Profil</Link>
+            <Link to="/community">Społeczność</Link>
             <Link to="/track-create">Stwóz nową trasę rowerową</Link>
 
           </div>
 
           <div className={styles.right}>
             <span className={styles.welcome}>
-              Zalogowano: {user?.username || "user"}
+              Witaj {user?.username || "user"}! 
             </span>
 
             <button onClick={onLogout} className={styles.logoutBtn}>

@@ -11,8 +11,14 @@ export function AuthProvider({ children }) {
   const { token, setToken, removeToken } = useToken();
   const [user, setUser] = useState(null);
 
+    const [loading, setLoading] = useState(true);
+
     useEffect(() => {
-  if (!token) return;
+  if (!token) {
+      setUser(null);
+      setLoading(false);
+      return;
+    }
 
   try {
     const decode = jwtDecode(token.accessToken ?? token);
@@ -34,6 +40,8 @@ export function AuthProvider({ children }) {
   } catch (err) {
     console.error("Invalid token", err);
     logout();
+  } finally {
+    setLoading(false);
   }
 }, [token]);
 
@@ -81,7 +89,8 @@ export function AuthProvider({ children }) {
     user,
     login,
     logout,
-    isAuthenticated: !!token
+    isAuthenticated: !!token,
+    loading
   };
 
   return (

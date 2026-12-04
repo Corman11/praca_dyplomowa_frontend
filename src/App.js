@@ -11,6 +11,10 @@ import AdminPanel from './AdminView/AdminPanel';
 
 
 import UserPanel from './UserInterface/UserPanel';
+import TrackCreation from './UserInterface/TrackCreation';
+import Community from './UserInterface/Community'; 
+import TrackPreview from './UserInterface/TrackPreview'; 
+import TrackRide from './UserInterface/TrackRide';
 
 // import PostsHistory from './AdminView/PostsHistory';
 // import CreatePost from './AdminView/CreatePost';
@@ -46,7 +50,11 @@ function App() {
 
           <Route path="/" element={<UserLayout />}>
    <Route index element={<Page />} /> 
-   <Route path="/me" element= {<UserPanel/>} />
+      <Route path="/me" element= {<UserPanel/>} />
+      <Route path="/track-create" element= {<TrackCreation/>} />
+       <Route path="/community" element= {<Community/>} />
+       <Route path="/tracks/:id" element={<TrackPreview />} />
+       <Route path="/tracks/:id/ride" element={<TrackRide />} />
   {/* <Route path="post/:id" element={<UserPostView />} />
   <Route path="/my-recipies" element={<MyRecipies />} />
     <Route path="/create-recipie" element={<CreatePostUser />} />

@@ -6,9 +6,9 @@ export default function Sidebar({ onLogout }) {
     <div className={styles.sidebar}>
       <h3>Panel Administratora</h3>
 
-      <Link to="/admin/posts">📄 Zarządzaj kontami użytkowników</Link>
-      <Link to="/admin/create">➕ Zarządzaj kontami użytkowników</Link>
-      <Link to="/admin/comments">💬 Komentarze</Link>
+      <Link to="/admin/posts"> Zarządzaj kontami użytkowników</Link>
+      <Link to="/admin/announce"> Powiadomienie Globalne Administratora</Link>
+      <Link to="/admin/comments">Moderacja zawartości</Link>
 
       <button className={styles.logoutBtn} onClick={onLogout}>Wyloguj</button>
     </div>

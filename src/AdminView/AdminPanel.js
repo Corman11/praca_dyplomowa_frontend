@@ -166,39 +166,45 @@ const [users, setUsers] = useState([]);
 //     );
 
 //   };
-
-
 const Row = ({ index, style, users }) => {
   const user = users[index];
 
   return (
-    <div style={style} className={styles.postItem}>
-      <h3>{user.username} - {user.email}</h3>
-      <h4>{user.accountCreationDate}</h4>
-      <button 
-         className={styles.removeBtn}
-           onClick={async () =>  {
-  
-     const confirmed = window.confirm(
-    "Czy na pewno chcesz usunąć tego użytkownika?"
-  );
+    <div style={style} className={styles.userRow}>
+      
+      <div className={styles.userInfo}>
+        
 
-  if (!confirmed) return;
+        <div className={styles.userData}>
+          <h3>{user.username}</h3>
+          <p>{user.email}</p>
+        </div>
+      </div>
 
-  // try {
-  //   await removeComment(comment.postId, comment.id);
+      <div className={styles.date}>
+        {/* <span>Utworzono konto</span>
+        <strong>
+    {new Date(user.account_creationDate).toLocaleDateString('pl-PL')}
+        </strong> */}
+      </div>
 
-  //   setAllComments(prev =>
-  //     prev.filter(c => c.id !== comment.id)
-  //   );
+      <button
+        className={styles.removeBtn}
+        onClick={async () => {
 
-  // } catch(err) {
-  //   console.error(err);
-  
-}}
-          >
-        Usuń Konto
+          const confirmed = window.confirm(
+            "Czy na pewno chcesz usunąć tego użytkownika?"
+          );
+
+          if (!confirmed) return;
+
+          // TODO
+          // await removeUser(user.id);
+        }}
+      >
+        Usuń konto
       </button>
+
     </div>
   );
 };

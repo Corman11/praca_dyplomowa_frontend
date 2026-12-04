@@ -1,0 +1,481 @@
+/* =========================================
+   STRONA
+========================================= */
+
+.page {
+  width: 100%;
+  min-height: 100vh;
+
+  padding: 40px 25px;
+
+  box-sizing: border-box;
+
+  background:
+    linear-gradient(
+      180deg,
+      #f0fdf4 0%,
+      #f8fafc 280px
+    );
+}
+
+
+/* =========================================
+   GŁÓWNY KONTENER
+========================================= */
+
+.trackPreview {
+  width: 100%;
+  max-width: 1200px;
+
+  margin: 0 auto;
+
+  background: #ffffff;
+
+  border: 1px solid #e2e8f0;
+
+  border-radius: 18px;
+
+  overflow: hidden;
+
+  box-shadow:
+    0 10px 35px rgba(15, 23, 42, 0.08);
+}
+
+
+/* =========================================
+   HEADER
+========================================= */
+
+.header {
+  display: flex;
+
+  align-items: flex-start;
+
+  justify-content: space-between;
+
+  gap: 25px;
+
+  padding: 32px 36px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #008381 0%,
+      #2279c5 100%
+    );
+
+  color: white;
+}
+
+
+/* =========================================
+   TYTUŁ
+========================================= */
+
+.titleSection {
+  min-width: 0;
+}
+
+.category {
+  display: inline-block;
+
+  margin-bottom: 10px;
+
+  padding: 5px 10px;
+
+  border: 1px solid rgba(255, 255, 255, 0.3);
+
+  border-radius: 999px;
+
+  background: rgba(255, 255, 255, 0.12);
+
+  font-size: 11px;
+  font-weight: 800;
+
+  letter-spacing: 1px;
+}
+
+
+.titleSection h1 {
+  margin: 0 0 12px;
+
+  font-size: 34px;
+
+  line-height: 1.15;
+
+  font-weight: 800;
+
+  letter-spacing: -0.5px;
+
+  word-break: break-word;
+}
+
+
+/* =========================================
+   META
+========================================= */
+
+.meta {
+  display: flex;
+
+  align-items: center;
+
+  flex-wrap: wrap;
+
+  gap: 8px;
+
+  color: rgba(255, 255, 255, 0.9);
+
+  font-size: 14px;
+}
+
+.meta strong {
+  color: white;
+}
+
+.separator {
+  opacity: 0.5;
+}
+
+
+/* =========================================
+   TYP SZLAKU
+========================================= */
+
+.trackType {
+  flex-shrink: 0;
+
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  min-height: 40px;
+
+  padding: 0 16px;
+
+  border-radius: 999px;
+
+  background: white;
+
+  color: #166534;
+
+  font-size: 13px;
+
+  font-weight: 800;
+
+  letter-spacing: 0.4px;
+
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+
+/* =========================================
+   GŁÓWNA ZAWARTOŚĆ
+========================================= */
+
+.content {
+  display: grid;
+
+  grid-template-columns:
+    minmax(280px, 0.75fr)
+    minmax(0, 1.25fr);
+
+  gap: 28px;
+
+  padding: 30px 36px 36px;
+}
+
+
+/* =========================================
+   LEWA KOLUMNA
+========================================= */
+
+.info {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 20px;
+
+  min-width: 0;
+}
+
+
+/* =========================================
+   KARTY
+========================================= */
+
+.card {
+  padding: 22px;
+
+  border: 1px solid #e2e8f0;
+
+  border-radius: 14px;
+
+  background: #ffffff;
+
+  box-shadow:
+    0 4px 15px rgba(15, 23, 42, 0.04);
+}
+
+.card h2 {
+  margin: 0 0 15px;
+
+  color: #0f172a;
+
+  font-size: 18px;
+
+  font-weight: 750;
+}
+
+
+/* =========================================
+   OPIS
+========================================= */
+
+.description {
+  margin: 0;
+
+  color: #475569;
+
+  font-size: 15px;
+
+  line-height: 1.7;
+
+  white-space: pre-line;
+}
+
+
+/* =========================================
+   INFORMACJE
+========================================= */
+
+.infoGrid {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 15px;
+}
+
+
+.infoItem {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 4px;
+
+  padding-bottom: 14px;
+
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.infoItem:last-child {
+  padding-bottom: 0;
+
+  border-bottom: none;
+}
+
+
+.infoLabel {
+  color: #94a3b8;
+
+  font-size: 12px;
+
+  font-weight: 700;
+
+  text-transform: uppercase;
+
+  letter-spacing: 0.6px;
+}
+
+
+.infoItem strong {
+  color: #1e293b;
+
+  font-size: 14px;
+}
+
+
+/* =========================================
+   MAPA
+========================================= */
+
+.mapSection {
+  min-width: 0;
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 12px;
+}
+
+
+.mapHeader {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  padding: 0 2px;
+}
+
+
+.mapHeader h2 {
+  margin: 0 0 4px;
+
+  color: #0f172a;
+
+  font-size: 20px;
+
+  font-weight: 750;
+}
+
+
+.mapHeader p {
+  margin: 0;
+
+  color: #64748b;
+
+  font-size: 13px;
+}
+
+
+/* =========================================
+   KONTENER MAPY
+========================================= */
+
+.mapWrapper {
+  width: 100%;
+
+  min-height: 520px;
+
+  overflow: hidden;
+
+  border: 1px solid #cbd5e1;
+
+  border-radius: 14px;
+
+  background: #e2e8f0;
+
+  box-shadow:
+    0 8px 25px rgba(15, 23, 42, 0.10);
+}
+
+
+/*
+   Leaflet tworzy własny .leaflet-container.
+*/
+
+.mapWrapper :global(.leaflet-container) {
+  width: 100%;
+
+  height: 520px;
+
+  min-height: 520px;
+}
+
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 900px) {
+
+  .page {
+    padding: 25px 15px;
+  }
+
+  .content {
+    grid-template-columns: 1fr;
+
+    padding: 25px;
+  }
+
+  .mapWrapper,
+  .mapWrapper :global(.leaflet-container) {
+    min-height: 450px;
+
+    height: 450px;
+  }
+}
+
+
+@media (max-width: 600px) {
+
+  .page {
+    padding: 0;
+
+    background: #f8fafc;
+  }
+
+  .trackPreview {
+    border-radius: 0;
+
+    border-left: none;
+    border-right: none;
+  }
+
+  .header {
+    flex-direction: column;
+
+    padding: 25px 20px;
+
+    gap: 18px;
+  }
+
+  .titleSection h1 {
+    font-size: 27px;
+  }
+
+  .trackType {
+    align-self: flex-start;
+  }
+
+  .content {
+    display: flex;
+
+    flex-direction: column;
+
+    padding: 20px;
+  }
+
+  .card {
+    padding: 18px;
+  }
+
+  .mapWrapper,
+  .mapWrapper :global(.leaflet-container) {
+    min-height: 380px;
+
+    height: 380px;
+  }
+}
+
+
+@media (max-width: 400px) {
+
+  .titleSection h1 {
+    font-size: 24px;
+  }
+
+  .content {
+    padding: 15px;
+  }
+
+  .meta {
+    font-size: 13px;
+  }
+
+  .mapWrapper,
+  .mapWrapper :global(.leaflet-container) {
+    min-height: 320px;
+
+    height: 320px;
+  }
+}

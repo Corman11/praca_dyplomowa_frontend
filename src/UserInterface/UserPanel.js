@@ -8,34 +8,32 @@ import Popup from './popup.js';
 
 import { API_URL } from '../config.js';
 
+//Czy tak mogę????????/
+import { getMyInvitations } from '../RestApiRequests.js';
+import { acceptInvitation } from '../RestApiRequests.js';
+import { rejectInvitation } from '../RestApiRequests.js';
 
 
-//To zwykła funkcja JAVASCRIPT, nie można uzywac komponentów react tutaj
-async function getUsers() {
 
-  const token = JSON.parse(localStorage.getItem("token")).accessToken;
+// async function getMyInvitations() {
+//   const token = JSON.parse(localStorage.getItem("token")).accessToken;
 
-  console.log("Token do getUsers:"+token);
+//   const response = await fetch(`${API_URL}/api/user/myInvitations`, {
+//     method: 'GET',
+//     headers: {
+//       'Content-Type': 'application/json',
+//       'Authorization': `Bearer ${token}`
+//     }
+//   });
 
-  const response = await fetch(`${API_URL}/api/auth/getUsers`, {
-    method: 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization' : `Bearer ${token}`
+//   if (!response.ok) {
+//     throw new Error(`Fetch fail: ${response.statusText}`);
+//   }
 
-    }
-  });
+//   const data = await response.json();
 
-
-  if(!response.ok){
-        console.log("${response.statusText}");
-
-    throw new Error(`Fetch fail: ${response.statusText}`);
-  }
-
-  return await response.json();
-}
-
+//   return data.$values || data;
+// }
 
 
 //To zwykła funkcja JAVASCRIPT, nie można uzywac komponentów react tutaj
@@ -96,17 +94,28 @@ const navigate = useNavigate();
 const [allComments, setAllComments] = useState([]);
 const [users, setUsers] = useState([]);
 
+const [invitations, setInvitations] = useState([]);
+
+
 const [createMeetingPanelOpen, setCreateMeetingPanelOpen] = useState(false); 
 
  
 
 
-   useEffect(() => {
-      getUsers()
-        .then(data => {
-        setUsers(data.$values || data)})
-        .catch(err => console.error(err));
-    }, []);
+  //  useEffect(() => {
+  //     getUsers()
+  //       .then(data => {
+  //       setUsers(data.$values || data)})
+  //       .catch(err => console.error(err));
+  //   }, []);
+
+    useEffect(() => {
+  getMyInvitations()
+    .then(data => {
+      setInvitations(data);
+    })
+    .catch(err => console.error(err));
+}, []);
 
 
   //   useEffect(() => {
@@ -236,32 +245,216 @@ const [createMeetingPanelOpen, setCreateMeetingPanelOpen] = useState(false);
 //   );
 // };
 
+const Row = ({ index, style, invitations }) => {
+  const invitation = invitations[index];
+
   return (
-    <div className={styles.dashboard}>
-  
+    <div style={style} className={styles.invitationRow}>
 
-      <div> Utwórz spotkanie </div>
-        <button
-    className={styles.removeBtn}
-    onClick={() => setCreateMeetingPanelOpen(true)}
-  >
-    Utwórz spotkanie
-  </button>
+      <div className={styles.invitationInfo}>
 
-  {createMeetingPanelOpen && (
-  <Popup
-    onClose={() => setCreateMeetingPanelOpen(false)}
-  />
-)}
+        <div className={styles.meetingIcon}>
+          📅
+        </div>
 
-      <div> Utwórz trase rowerową </div>
-      <div> Przeglądaj szlaki rowerowe</div>
-    
-     <div> Powiadomienia Społeczności</div>
+        <div>
+          <h3>{invitation.name}</h3>
 
+          <p>
+            📅 {new Date(invitation.dateTime).toLocaleString('pl-PL')}
+          </p>
 
+          <p>
+            🚴 {invitation.track_name}
+          </p>
+        </div>
 
       </div>
-  
+
+
+      <div className={styles.invitationActions}>
+
+        <span
+          className={
+            invitation.status === "PENDING"
+              ? styles.pending
+              : styles.status
+          }
+        >
+          {invitation.status}
+        </span>
+
+
+        {invitation.status === "PENDING" && (
+          <div className={styles.invitationButtons}>
+
+            <button
+              className={styles.acceptBtn}
+              onClick={async () => {
+
+                try {
+
+                  await acceptInvitation(invitation.id);
+
+                  setInvitations(prev =>
+                    prev.filter(i => i.id !== invitation.id)
+                  );
+
+                } catch (err) {
+
+                  console.error(err);
+                  alert("Nie udało się zaakceptować zaproszenia");
+
+                }
+              }}
+            >
+              ✓ Akceptuj
+            </button>
+
+
+            <button
+              className={styles.rejectBtn}
+              onClick={async () => {
+
+                try {
+
+                  await rejectInvitation(invitation.id);
+
+                  setInvitations(prev =>
+                    prev.filter(i => i.id !== invitation.id)
+                  );
+
+                } catch (err) {
+
+                  console.error(err);
+                  alert("Nie udało się odrzucić zaproszenia");
+
+                }
+              }}
+            >
+              ✕ Odrzuć
+            </button>
+
+          </div>
+        )}
+
+      </div>
+
+    </div>
   );
+};
+
+return (
+  <div className={styles.userDashboard}>
+
+    {/* Nagłówek */}
+    <div className={styles.dashboardHeader}>
+      <div>
+        <h1>Panel użytkownika</h1>
+        <p>Rowerzysta: </p>
+      </div>
+    </div>
+
+
+    {/* Szybkie akcje */}
+    <div className={styles.actionsGrid}>
+
+      <div className={styles.actionCard}>
+
+        <div className={styles.actionContent}>
+          <h2>Utwórz spotkanie</h2>
+          <p>
+            Zorganizuj nowe spotkanie dla społeczności.
+          </p>
+
+          <button
+            className={styles.primaryBtn}
+            onClick={() => setCreateMeetingPanelOpen(true)}
+          >
+            + Utwórz spotkanie
+          </button>
+        </div>
+      </div>
+
+
+      
+
+      
+
+    </div>
+
+
+    {/* Popup */}
+    {createMeetingPanelOpen && (
+      <Popup
+        onClose={() => setCreateMeetingPanelOpen(false)}
+      />
+    )}
+
+
+    {/* Powiadomienia */}
+    <section className={styles.dashboardSection}>
+      <div className={styles.sectionHeader}>
+        <div>
+          <h2>Powiadomienia Globalne</h2>
+        </div>
+      </div>
+
+      <div className={styles.emptyBox}>
+        <p>Brak nowych powiadomień.</p>
+      </div>
+    </section>
+
+
+    {/* Zaproszenia */}
+    <section className={styles.dashboardSection}>
+
+      <div className={styles.sectionHeader}>
+        <div>
+          <h2>Zaproszenia na spotkania</h2>
+          <p>
+            Tutaj znajdziesz zaproszenia od innych użytkowników.
+          </p>
+        </div>
+
+        {invitations.length > 0 && (
+          <span className={styles.counter}>
+            {invitations.length}
+          </span>
+        )}
+      </div>
+
+
+      <div className={styles.invitationsList}>
+
+        {invitations.length === 0 ? (
+          <div className={styles.emptyBox}>
+            <span className={styles.emptyIcon}>📭</span>
+
+            <h3>Brak zaproszeń</h3>
+
+            <p>
+              Nie masz obecnie żadnych zaproszeń na spotkania.
+            </p>
+          </div>
+        ) : (
+
+          <List
+            rowComponent={Row}
+            rowCount={invitations.length}
+            rowHeight={170}
+            height={450}
+            width="100%"
+            rowProps={{ invitations }}
+          />
+
+        )}
+
+      </div>
+
+    </section>
+
+  </div>
+);
+
 }

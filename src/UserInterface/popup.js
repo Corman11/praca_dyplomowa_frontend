@@ -1,11 +1,14 @@
 
 import { useState, useEffect } from 'react';
-import styles from '../Layouts/AdminViev.module.css';
+import styles from './popup.module.css';
  
 import { List } from 'react-window';
 
 
+
 import { getUsersMeeting } from '../RestApiRequests';
+
+import { getTracks } from '../RestApiRequests';
 
 
 
@@ -14,6 +17,24 @@ export default function Popup({ onClose }) {
   const [invitedUsers, setInvitedUsers] = useState([]);
 
 const [users, setUsers] = useState([]);
+
+const [tracks, setTracks]  = useState([]);
+
+const [newRoute, setNewRoute] = useState(null);
+
+const [userSearch, setUserSearch] = useState('');
+
+
+const filteredUsers = users.filter(user =>
+  `${user.name} ${user.email}`
+    .toLowerCase()
+    .includes(userSearch.toLowerCase())
+);
+
+
+const [selectedTrack, setSelectedTrack] = useState(null);
+
+
 
   const [meeting, setMeeting] = useState({
     title: '',
@@ -29,21 +50,62 @@ const [users, setUsers] = useState([]);
     });
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const handleSubmit = async (e) => {
+  e.preventDefault();
 
-    console.log('Nowe spotkanie:', meeting);
+  if (!selectedTrack) {
+  alert("Wybierz trasę rowerową.");
+  return;
+}
 
-    // tutaj później dodasz fetch do API
+  const requestData = {
+    name: meeting.title,
+    dateTime: `${meeting.date}T${meeting.time}`,
+    description: meeting.description,
+    participantIds: invitedUsers.map(user => user.id),
+    trackID: selectedTrack ? selectedTrack.id : null
+  };
+
+  console.log("JSON do wysłania:", requestData);
+
+  const token = JSON.parse(localStorage.getItem("token")).accessToken;
+
+  try {
+    const response = await fetch("http://localhost:8080/api/meetings/createMeeting", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      },
+      body: JSON.stringify(requestData)
+    });
+
+    if (!response.ok) {
+      throw new Error("Błąd podczas tworzenia spotkania");
+    }
+
+    const result = await response.json();
+
+    console.log("Spotkanie utworzone:", result);
 
     onClose();
-  };
+
+  } catch (error) {
+    console.error(error);
+  }
+};
 
     useEffect(() => {
         getUsersMeeting()
           .then(data => {
           setUsers(data.$values || data)})
           .catch(err => console.error(err));
+
+          getTracks()
+    .then(data => {
+      setTracks(data.$values || data);
+    })
+    .catch(err => console.error(err));
       }, []);
 
    const inviteUser = (user) => {
@@ -57,14 +119,63 @@ const [users, setUsers] = useState([]);
     return [...prev, user];
   });
 };
-  
+const TrackRow = ({ index, style, tracks }) => {
+  const track = tracks[index];
 
-  const Row = ({ index, style, users }) => {
+  const isSelected = selectedTrack?.id === track.id;
+
+  return (
+    <div
+      style={style}
+      className={`${styles.trackRow} ${
+        isSelected ? styles.selectedTrack : ''
+      }`}
+    >
+
+      <div className={styles.trackInfo}>
+
+       
+
+        <div>
+          <h3>{track.name}</h3>
+
+          <p>
+            Autor: <strong>{track.creatorNickname}</strong>
+          </p>
+
+          <p>{track.description}</p>
+
+          <div className={styles.trackMeta}>
+            <span>⭐ {track.rating}</span>
+            <span>♥ {track.likes}</span>
+            <span>{track.track_type}</span>
+          </div>
+        </div>
+
+      </div>
+
+      <button
+        type="button"
+        className={
+          isSelected
+            ? styles.selectedTrackBtn
+            : styles.selectTrackBtn
+        }
+        onClick={() => setSelectedTrack(track)}
+      >
+        {isSelected ? '✓ Wybrano' : 'Wybierz'}
+      </button>
+
+    </div>
+  );
+};
+
+  const Row = ({ index, style, users, inviteUser  }) => {
   const user = users[index];
 
   return (
     <div style={style} className={styles.postItem}>
-      <h3>{user.username} - {user.email}</h3>
+      <h3>{user.name} - {user.email}</h3>
       <h4>{user.accountCreationDate}</h4>
       <button 
          className={styles.removeBtn}
@@ -118,128 +229,236 @@ const updateUserList = (index, field, value) => {
 
         <form onSubmit={handleSubmit}>
 
-          <label>
-            Nazwa spotkania
+           <section className={styles.formSection}>
+    <h3>Informacje o spotkaniu</h3>
 
-            <input
-              type="text"
-              name="title"
-              value={meeting.title}
-              onChange={handleChange}
-              placeholder="Np. Niedzielna przejażdżka"
-              required
-            />
-          </label>
+    <p className={styles.sectionDescription}>
+      Podaj podstawowe informacje dotyczące planowanego spotkania.
+    </p>
 
+    <div className={styles.formGrid}>
 
-          <label>
-            Data
+      <label className={styles.fullWidth}>
+        Nazwa spotkania
 
-            <input
-              type="date"
-              name="date"
-              value={meeting.date}
-              onChange={handleChange}
-              required
-            />
-          </label>
+        <input
+          type="text"
+          name="title"
+          value={meeting.title}
+          onChange={handleChange}
+          placeholder="Np. Niedzielna przejażdżka"
+          required
+        />
+      </label>
 
+      <label>
+        Data
 
-          <label>
-            Godzina
+        <input
+          type="date"
+          name="date"
+          value={meeting.date}
+          onChange={handleChange}
+          required
+        />
+      </label>
 
-            <input
-              type="time"
-              name="time"
-              value={meeting.time}
-              onChange={handleChange}
-              required
-            />
-          </label>
+      <label>
+        Godzina
 
+        <input
+          type="time"
+          name="time"
+          value={meeting.time}
+          onChange={handleChange}
+          required
+        />
+      </label>
 
-          <label>
-            Opis
+      <label className={styles.fullWidth}>
+        Opis
 
-            <textarea
-              name="description"
-              value={meeting.description}
-              onChange={handleChange}
-              placeholder="Opis spotkania..."
-            />
-          </label>
+        <textarea
+          name="description"
+          value={meeting.description}
+          onChange={handleChange}
+          placeholder="Opisz miejsce spotkania, planowaną trasę..."
+        />
+      </label>
+
+    </div>
+  </section>
 <p> Zaproś użytkowników do spotkania </p>
 
-<p>Wyszukaj użytkowników</p>
-        <label>
-          <input
-              type="text"
-              name="title"
-              value={meeting.title}
-              onChange={handleChange}
-              
-            />
+<section className={styles.formSection}>
 
-          </label>
+  <h3> Zaproś użytkowników</h3>
 
-          
-<h3>Zaproszeni użytkownicy</h3>
+  <p className={styles.sectionDescription}>
+    Wybierz osoby, które chcesz zaprosić na spotkanie.
+  </p>
 
-{invitedUsers.length === 0 ? (
-  <p>Nie zaproszono jeszcze żadnego użytkownika.</p>
-) : (
-  invitedUsers.map(user => (
-    <div key={user.id} style={{ marginBottom: '10px' }}>
-      <span>
-        {user.username} - {user.email}
-      </span>
+  <div className={styles.searchBox}>
 
-      <button
-        type="button"
-        onClick={() => {
-          setInvitedUsers(prev =>
-            prev.filter(u => u.id !== user.id)
-          );
+    
+
+    <input
+      type="text"
+      value={userSearch}
+      onChange={(e) => setUserSearch(e.target.value)}
+      placeholder="Wyszukaj po nazwie lub adresie email..."
+    />
+
+  </div>
+
+  <div className={styles.container}>
+
+    {filteredUsers.length === 0 ? (
+      <p>
+        Nie znaleziono użytkowników.
+      </p>
+    ) : (
+      <List
+        rowComponent={Row}
+        rowCount={filteredUsers.length}
+        rowHeight={100}
+        height={250}
+        width="100%"
+        rowProps={{
+          users: filteredUsers,
+          inviteUser
         }}
-      >
-        Usuń
-      </button>
+      />
+    )}
+
+  </div>
+
+
+  <h4>Zaproszeni użytkownicy</h4>
+
+  <div className={styles.invitedUsers}>
+
+    {invitedUsers.length === 0 ? (
+
+      <p>
+        Nie zaproszono jeszcze żadnego użytkownika.
+      </p>
+
+    ) : (
+
+      invitedUsers.map(user => (
+
+        <div
+          key={user.id}
+          className={styles.invitedUser}
+        >
+
+          <span>
+            {user.name} ({user.email})
+          </span>
+
+          <button
+            type="button"
+            onClick={() => {
+              setInvitedUsers(prev =>
+                prev.filter(u => u.id !== user.id)
+              );
+            }}
+          >
+            ×
+          </button>
+
+        </div>
+
+      ))
+
+    )}
+
+  </div>
+
+</section>
+
+
+
+
+
+
+
+<div className={styles.container}>
+  {users.length === 0 ? (
+    <p>Nikt jeszcze nie założył konta w serwisie</p>
+  ) : (
+    <List
+  rowComponent={Row}
+  rowCount={filteredUsers.length}
+  rowHeight={100}
+  height={250}
+  width="100%"
+  rowProps={{ users: filteredUsers, inviteUser }}
+/>
+  )}
+</div>
+
+
+<div className={styles.buttons}>
+  <section className={styles.formSection}>
+
+  <h3> Wybór trasy rowerowej</h3>
+
+  <p className={styles.sectionDescription}>
+    Wybierz trasę, którą będziecie pokonywać podczas spotkania.
+  </p>
+
+  <div className={styles.container}>
+
+    {tracks.length === 0 ? (
+
+      <p>
+        W bazie nie ma jeszcze żadnych tras.
+      </p>
+
+    ) : (
+
+      <List
+        rowComponent={TrackRow}
+        rowCount={tracks.length}
+        rowHeight={150}
+        height={300}
+        width="100%"
+        rowProps={{ tracks }}
+      />
+
+    )}
+
+  </div>
+
+
+  {selectedTrack && (
+    <div className={styles.selectedRoute}>
+      Zaplanowana Trasa:
+      <strong>{selectedTrack.name}</strong>
     </div>
-  ))
-)}
-<button type="button" onClick={addUser}>
-    Dodaj użytkownika
-</button>
+  )}
 
- <div className={styles.container}>
-     {users.length === 0 ? (
-             <p>Nikt jeszcze nie założył konta a serwisie</p>
-           ) : (
-          <List
-             rowComponent={Row}
-       rowCount={users.length}
-       rowHeight={150}
-       height={200}
-       width={200}
-       rowProps={{ users, inviteUser }}
-           />
-           )}
+</section>
 
-      </div>
+\
 
-          <div className={styles.buttons}>
-            <button
-              type="button"
-              onClick={onClose}
-            >
-              Anuluj
-            </button>
+  <div className={styles.buttons}>
 
-            <button type="submit">
-              Utwórz spotkanie
-            </button>
+  <button
+    type="button"
+    onClick={onClose}
+  >
+    Anuluj
+  </button>
 
-          </div>
+  <button type="submit">
+    Utwórz spotkanie
+  </button>
+
+</div>
+</div>
 
         </form>
 

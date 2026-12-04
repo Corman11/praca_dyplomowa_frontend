@@ -38,7 +38,7 @@
 }
 
 .center a {
-  color: #333;
+  color: #e2e2e2;
   text-decoration: none;
   font-weight: 500;
   position: relative;
@@ -56,7 +56,7 @@
   bottom: -6px;
   width: 0%;
   height: 2px;
-  background: #e67e22;
+  background: #50ebff;
   transition: 0.9s;
 }
 
@@ -72,8 +72,8 @@
 }
 
 .welcome {
-  font-size: 14px;
-  color: #555;
+  font-size: 20px;
+  color: #ffffff;
 }
 
 .loginBtn,
