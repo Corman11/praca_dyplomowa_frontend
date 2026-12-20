@@ -40,37 +40,69 @@ const [email, setEmail] = useState("");
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async e => {
-    e.preventDefault();
 
-    if (!username || !password || !email) {
-  setError("Fill all fields");
-  return;
-}
+  // Login: 3-20 znaków, litery, cyfry i _
+const usernameRegex = /^[a-zA-Z0-9_]{3,20}$/;
 
-     if (password !== repeatpassword) {
-    setError("Passwords do not match");
+// Hasło: minimum 8 znaków, mała i wielka litera,
+// cyfra i znak specjalny
+const passwordRegex =
+  /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
+
+// E-mail
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+ const handleSubmit = async e => {
+  e.preventDefault();
+
+  if (!username || !password || !repeatpassword || !email) {
+    setError("Wypełnij wszystkie pola.");
     return;
   }
 
-    setError(null);
-    setLoading(true);
+  if (!usernameRegex.test(username)) {
+    setError("Login musi mieć od 3 do 20 znaków. Dozwolone są litery, cyfry i znak _.");
+    return;
+  }
 
-    try {
-      const token = await RegisterUser({
-        username,
-  password,
-  confirmPassword: repeatpassword,
-  email
-      });
-      //setToken(token);
-      navigate("/login", { state: { message: "Account created!" } });
-    } catch (err) {
-      setError(err.message || 'Takie konto już istnieje');
-    } finally {
-      setLoading(false);
-    }
-  };
+  if (!passwordRegex.test(password)) {
+    setError(
+      "Hasło musi mieć minimum 8 znaków, jedną dużą literę, jedną małą literę, cyfrę i znak specjalny."
+    );
+    return;
+  }
+
+  if (password !== repeatpassword) {
+    setError("Hasła nie są identyczne.");
+    return;
+  }
+
+  if (!emailRegex.test(email)) {
+    setError("Podaj poprawny adres e-mail.");
+    return;
+  }
+
+  setError(null);
+  setLoading(true);
+
+  try {
+    await RegisterUser({
+      username,
+      password,
+      confirmPassword: repeatpassword,
+      email
+    });
+
+    navigate("/login", {
+      state: { message: "Konto zostało utworzone!" }
+    });
+
+  } catch (err) {
+    setError(err.message || "Nie udało się utworzyć konta.");
+  } finally {
+    setLoading(false);
+  }
+};
 
   return(
     <div className="login-wrapper">
@@ -80,35 +112,52 @@ const [email, setEmail] = useState("");
       <form onSubmit={handleSubmit}>
         <label>
           <p>Login</p>
-          <input 
-            type="text" 
-            onChange={e => setUserName(e.target.value)}
-            disabled={loading}
-          />
+          <input
+  type="text"
+  value={username}
+  onChange={e => setUserName(e.target.value)}
+  disabled={loading}
+  minLength={3}
+  maxLength={20}
+  pattern="[a-zA-Z0-9_]{3,20}"
+  required
+  autoComplete="username"
+/>
         </label>
         <label>
           <p>Hasło</p>
-          <input 
-            type="password" 
-            onChange={e => setPassword(e.target.value)}
-            disabled={loading}
-          />
+         <input
+  type="password"
+  value={password}
+  onChange={e => setPassword(e.target.value)}
+  disabled={loading}
+  minLength={8}
+  required
+  autoComplete="new-password"
+/>
         </label>
         <label>
           <p>Powtórz hasło</p>
-          <input 
-            type="password" 
-            onChange={e => setRepeatpassword(e.target.value)}
-            disabled={loading}
-          />
+         <input
+  type="password"
+  value={repeatpassword}
+  onChange={e => setRepeatpassword(e.target.value)}
+  disabled={loading}
+  minLength={8}
+  required
+  autoComplete="new-password"
+/>
         </label>
         <label>
           <p>Podaj adres e-mail</p>
-          <input 
-            type="text" 
-            onChange={e => setEmail(e.target.value)}
-            disabled={loading}
-          />
+          <input
+  type="email"
+  value={email}
+  onChange={e => setEmail(e.target.value)}
+  disabled={loading}
+  required
+  autoComplete="email"
+/>
         </label>
         <div>
            

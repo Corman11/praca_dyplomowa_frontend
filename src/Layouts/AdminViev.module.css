@@ -63,6 +63,22 @@
 
 }
 
+
+.suspendBtn {
+  color: rgb(44, 44, 44);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  background-color: #e6ff04;
+  padding: 10px;
+}
+
+.suspendBtn:hover {
+  background-color: #e2ff82;
+
+
+}
+
 .tagsContainer {
   display: flex;
   flex-wrap: wrap;
@@ -709,5 +725,522 @@
 
   .invitationButtons {
     flex-direction: column;
+  }
+}
+
+
+
+
+.trackImageList {
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+
+.announcementPage {
+  width: 100%;
+  padding: 30px 20px;
+  box-sizing: border-box;
+}
+
+.announcementCard {
+  width: 100%;
+  max-width: 850px;
+  margin: 0 auto;
+  padding: 35px;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1px solid #e5ebe7;
+  border-radius: 18px;
+  box-shadow: 0 8px 30px rgba(30, 65, 45, 0.07);
+}
+
+.announcementHeading {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.announcementIcon {
+  width: 60px;
+  height: 60px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e9f5ed;
+  border-radius: 16px;
+  font-size: 27px;
+}
+
+.announcementEyebrow {
+  display: block;
+  margin-bottom: 5px;
+  color: #43835a;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+}
+
+.announcementHeading h2 {
+  margin: 0;
+  color: #20352a;
+  font-size: 25px;
+  font-weight: 750;
+}
+
+.announcementHeading p {
+  margin: 7px 0 0;
+  color: #78857d;
+  font-size: 14px;
+}
+
+.announcementInfo {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  margin-bottom: 28px;
+  background: #f0f7f2;
+  border: 1px solid #dcece0;
+  border-radius: 10px;
+  color: #42684e;
+}
+
+.announcementInfo span {
+  font-size: 17px;
+}
+
+.announcementInfo p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.announcementForm {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.announcementFormGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.announcementLabelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.announcementLabelRow label {
+  color: #293d31;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.announcementLabelRow span {
+  color: #819087;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.announcementFormGroup input,
+.announcementFormGroup textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  color: #26382d;
+  background: #fbfcfb;
+  border: 1px solid #dce5de;
+  border-radius: 10px;
+  outline: none;
+  font-family: inherit;
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+.announcementFormGroup input {
+  height: 50px;
+}
+
+.announcementFormGroup textarea {
+  min-height: 190px;
+  resize: vertical;
+  line-height: 1.7;
+}
+
+.announcementFormGroup input:focus,
+.announcementFormGroup textarea:focus {
+  background: #ffffff;
+  border-color: #55966a;
+  box-shadow: 0 0 0 3px rgba(85, 150, 106, 0.12);
+}
+
+.announcementFormGroup input::placeholder,
+.announcementFormGroup textarea::placeholder {
+  color: #a5b0a9;
+}
+
+.announcementHint {
+  color: #929e96;
+  font-size: 12px;
+}
+
+.announcementFooter {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #929e96;
+  font-size: 12px;
+}
+
+.announcementFooter span {
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.announcementActions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid #edf0ed;
+}
+
+.announcementClearBtn,
+.announcementPublishBtn {
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.announcementClearBtn {
+  color: #66756b;
+  background: #f3f5f3;
+  border: 1px solid #e1e7e2;
+}
+
+.announcementClearBtn:hover:not(:disabled) {
+  background: #e9eeea;
+}
+
+.announcementPublishBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: white;
+  background: #397c4e;
+  border: 1px solid #397c4e;
+  box-shadow: 0 3px 8px rgba(57, 124, 78, 0.18);
+}
+
+.announcementPublishBtn:hover:not(:disabled) {
+  background: #2e693f;
+  border-color: #2e693f;
+  transform: translateY(-1px);
+  box-shadow: 0 5px 12px rgba(57, 124, 78, 0.22);
+}
+
+.announcementClearBtn:disabled,
+.announcementPublishBtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.announcementSpinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(255,255,255,0.4);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: announcementSpin 0.7s linear infinite;
+}
+
+@keyframes announcementSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 600px) {
+  .announcementPage {
+    padding: 15px 10px;
+  }
+
+  .announcementCard {
+    padding: 22px 17px;
+  }
+
+  .announcementHeading {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .announcementIcon {
+    width: 48px;
+    height: 48px;
+    font-size: 22px;
+  }
+
+  .announcementHeading h2 {
+    font-size: 21px;
+  }
+
+  .announcementActions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .announcementClearBtn,
+  .announcementPublishBtn {
+    width: 100%;
+  }
+
+  .announcementFooter {
+    flex-direction: column;
+    gap: 5px;
+  }
+}
+
+/* Lista ogłoszeń administratora */
+
+.adminMessagesContainer {
+  width: 100%;
+  margin-top: 15px;
+}
+
+.adminMessageListItem {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  text-align: left;
+  background: #ffffff;
+  border: none;
+  border-bottom: 1px solid #e8eee9;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.adminMessageListItem:hover {
+  background: #f2f8f3;
+}
+
+.adminMessageListIcon {
+  width: 45px;
+  height: 45px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e8f4eb;
+  border-radius: 12px;
+  font-size: 21px;
+}
+
+.adminMessageListContent {
+  flex: 1;
+  min-width: 0;
+}
+
+.adminMessageListContent h3 {
+  margin: 0 0 5px;
+  color: #294333;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.adminMessageListContent p {
+  margin: 0 0 6px;
+  color: #77847b;
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.adminMessageListContent span {
+  color: #929e95;
+  font-size: 11px;
+}
+
+.adminMessageListArrow {
+  color: #5b966a;
+  font-size: 23px;
+  padding: 0 5px;
+}
+
+.adminMessageListItem:focus-visible {
+  outline: 2px solid #55966a;
+  outline-offset: -2px;
+}
+
+/* Popup */
+
+.adminMessageOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(18, 35, 24, 0.55);
+  backdrop-filter: blur(4px);
+}
+
+.adminMessagePopup {
+  width: 100%;
+  max-width: 600px;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  animation: adminPopupAppear 0.2s ease-out;
+}
+
+.adminMessagePopupHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 25px 0;
+}
+
+.adminMessagePopupIcon {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e8f4eb;
+  border-radius: 13px;
+  font-size: 23px;
+}
+
+.adminMessageClose {
+  width: 35px;
+  height: 35px;
+  border: none;
+  border-radius: 50%;
+  background: #f1f4f1;
+  color: #536258;
+  font-size: 25px;
+  cursor: pointer;
+}
+
+.adminMessageClose:hover {
+  background: #e2eae4;
+}
+
+.adminMessagePopupBody {
+  padding: 22px 28px;
+  overflow-y: auto;
+}
+
+.adminMessageLabel {
+  color: #55916a;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+}
+
+.adminMessagePopupBody h2 {
+  margin: 10px 0;
+  color: #294333;
+  font-size: 25px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.adminMessageDate {
+  color: #929e95;
+  font-size: 12px;
+}
+
+.adminMessageDivider {
+  height: 1px;
+  margin: 20px 0;
+  background: #e9eee9;
+}
+
+.adminMessageFullContent {
+  color: #4b5c50;
+  font-size: 15px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.adminMessagePopupFooter {
+  padding: 15px 28px 22px;
+  display: flex;
+  justify-content: flex-end;
+  border-top: 1px solid #edf0ed;
+}
+
+.adminMessagePopupFooter button {
+  padding: 11px 25px;
+  color: #ffffff;
+  background: #397c4e;
+  border: none;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.adminMessagePopupFooter button:hover {
+  background: #2e693f;
+}
+
+@keyframes adminPopupAppear {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 600px) {
+  .adminMessageOverlay {
+    padding: 12px;
+  }
+
+  .adminMessagePopupBody {
+    padding: 18px 20px;
+  }
+
+  .adminMessagePopupBody h2 {
+    font-size: 21px;
+  }
+
+  .adminMessageListItem {
+    padding: 12px 10px;
+    gap: 10px;
   }
 }

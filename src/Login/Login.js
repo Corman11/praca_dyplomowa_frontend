@@ -60,7 +60,7 @@ export default function Login() {
       console.log("Role:" + role);
 
     if (role?.includes("ROLE_ADMIN")) {
-      navigate("/admin/create");
+      navigate("/admin/users");
     } else {
       navigate("/me");
     }

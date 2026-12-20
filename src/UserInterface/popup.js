@@ -4,6 +4,8 @@ import styles from './popup.module.css';
  
 import { List } from 'react-window';
 
+import { API_URL } from '../config';
+
 
 
 import { getUsersMeeting } from '../RestApiRequests';
@@ -12,7 +14,7 @@ import { getTracks } from '../RestApiRequests';
 
 
 
-export default function Popup({ onClose }) {
+export default function Popup({onClose, track  }) {
 
   const [invitedUsers, setInvitedUsers] = useState([]);
 
@@ -50,35 +52,43 @@ const [selectedTrack, setSelectedTrack] = useState(null);
     });
   };
 
-  const handleSubmit = async (e) => {
+const handleSubmit = async (e) => {
   e.preventDefault();
 
-  if (!selectedTrack) {
-  alert("Wybierz trasę rowerową.");
-  return;
-}
+  if (!track?.id) {
+    alert("Nie znaleziono szlaku.");
+    return;
+  }
 
   const requestData = {
     name: meeting.title,
     dateTime: `${meeting.date}T${meeting.time}`,
     description: meeting.description,
     participantIds: invitedUsers.map(user => user.id),
-    trackID: selectedTrack ? selectedTrack.id : null
+    trackID: track.id
   };
 
   console.log("JSON do wysłania:", requestData);
 
-  const token = JSON.parse(localStorage.getItem("token")).accessToken;
+  const tokenData = JSON.parse(localStorage.getItem("token"));
+
+  if (!tokenData?.accessToken) {
+    alert("Brak tokenu autoryzacyjnego.");
+    return;
+  }
 
   try {
-    const response = await fetch("http://localhost:8080/api/meetings/createMeeting", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${token}`
-      },
-      body: JSON.stringify(requestData)
-    });
+    const response = await fetch(
+      `${API_URL}/api/meetings/createMeeting`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${tokenData.accessToken}`
+        },
+        body: JSON.stringify(requestData)
+      }
+    );
 
     if (!response.ok) {
       throw new Error("Błąd podczas tworzenia spotkania");
@@ -88,10 +98,12 @@ const [selectedTrack, setSelectedTrack] = useState(null);
 
     console.log("Spotkanie utworzone:", result);
 
+    alert("Spotkanie zostało utworzone!");
     onClose();
 
   } catch (error) {
     console.error(error);
+    alert("Nie udało się utworzyć spotkania.");
   }
 };
 
@@ -101,11 +113,7 @@ const [selectedTrack, setSelectedTrack] = useState(null);
           setUsers(data.$values || data)})
           .catch(err => console.error(err));
 
-          getTracks()
-    .then(data => {
-      setTracks(data.$values || data);
-    })
-    .catch(err => console.error(err));
+         
       }, []);
 
    const inviteUser = (user) => {
@@ -402,47 +410,14 @@ const updateUserList = (index, field, value) => {
 
 <div className={styles.buttons}>
   <section className={styles.formSection}>
-
-  <h3> Wybór trasy rowerowej</h3>
-
-  <p className={styles.sectionDescription}>
-    Wybierz trasę, którą będziecie pokonywać podczas spotkania.
-  </p>
-
-  <div className={styles.container}>
-
-    {tracks.length === 0 ? (
-
-      <p>
-        W bazie nie ma jeszcze żadnych tras.
-      </p>
-
-    ) : (
-
-      <List
-        rowComponent={TrackRow}
-        rowCount={tracks.length}
-        rowHeight={150}
-        height={300}
-        width="100%"
-        rowProps={{ tracks }}
-      />
-
-    )}
-
-  </div>
-
-
-  {selectedTrack && (
-    <div className={styles.selectedRoute}>
-      Zaplanowana Trasa:
-      <strong>{selectedTrack.name}</strong>
-    </div>
-  )}
+<div className={styles.selectedRoute}>
+  Spotkanie będzie przypisane do szlaku:
+  <strong>{track?.name}</strong>
+</div>
 
 </section>
 
-\
+
 
   <div className={styles.buttons}>
 

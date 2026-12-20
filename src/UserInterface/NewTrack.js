@@ -159,6 +159,8 @@ const updateUserList = (index, field, value) => {
               value={meeting.title}
               onChange={handleChange}
               placeholder="Np. Niedzielna przejażdżka"
+              minLength={3}
+              maxLength={60}
               required
             />
           </label>
@@ -172,6 +174,7 @@ const updateUserList = (index, field, value) => {
               name="date"
               value={meeting.date}
               onChange={handleChange}
+              min={new Date().toLocaleDateString('en-CA')}
               required
             />
           </label>

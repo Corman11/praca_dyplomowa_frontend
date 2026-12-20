@@ -35,6 +35,87 @@ async function getUsers() {
   return await response.json();
 }
 
+
+
+//To zwykła funkcja JAVASCRIPT, nie można uzywac komponentów react tutaj
+async function removeUser( id) {
+
+  const token = JSON.parse(localStorage.getItem("token")).accessToken;
+
+  console.log("Token do removeUSER:"+token);
+
+  const response = await fetch(`${API_URL}/api/auth/deleteUser/${id}`, {
+    method: 'DELETE',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization' : `Bearer ${token}`
+
+    }
+  });
+
+
+  if(!response.ok){
+        console.log("${response.statusText}");
+
+    throw new Error(`Fetch fail: ${response.statusText}`);
+  }
+
+  return await response.json();
+}
+
+
+async function suspendUser(id) {
+  const tokenData = JSON.parse(localStorage.getItem("token"));
+  const token = tokenData?.accessToken;
+
+  if (!token) {
+    throw new Error("Brak tokenu autoryzacyjnego");
+  }
+
+  const response = await fetch(
+    `${API_URL}/api/auth/suspendUser/${id}`,
+    {
+      method: "PUT",
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(await response.text());
+  }
+
+  return true;
+}
+
+async function unsuspendUser(id) {
+  const tokenData = JSON.parse(localStorage.getItem("token"));
+  const token = tokenData?.accessToken;
+
+  if (!token) {
+    throw new Error("Brak tokenu autoryzacyjnego");
+  }
+
+  const response = await fetch(
+    `${API_URL}/api/auth/unsuspendUser/${id}`,
+    {
+      method: "PUT",
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(await response.text());
+  }
+
+  return true;
+}
+
+
+
 //To zwykła funkcja JAVASCRIPT, nie można uzywac komponentów react tutaj
 // async function removeComment( postid, id ) {
 
@@ -166,7 +247,7 @@ const [users, setUsers] = useState([]);
 //     );
 
 //   };
-const Row = ({ index, style, users }) => {
+const Row = ({index, style, users, setUsers }) => {
   const user = users[index];
 
   return (
@@ -178,6 +259,16 @@ const Row = ({ index, style, users }) => {
         <div className={styles.userData}>
           <h3>{user.username}</h3>
           <p>{user.email}</p>
+         Data utworzenia konta: {user.accoutCreationDate
+                ? new Date(user.accoutCreationDate).toLocaleDateString("pl-PL")
+                : "Brak danych"}
+
+<p>
+  Status konta:{" "}
+  {user.account_suspended === true
+    ? "Zawieszone"
+    : "Aktywne"}
+</p>
         </div>
       </div>
 
@@ -187,6 +278,45 @@ const Row = ({ index, style, users }) => {
     {new Date(user.account_creationDate).toLocaleDateString('pl-PL')}
         </strong> */}
       </div>
+<button
+  className={styles.suspendBtn}
+  onClick={async () => {
+    const isSuspended = user.account_suspended === true;
+
+    const confirmed = window.confirm(
+      isSuspended
+        ? "Czy na pewno chcesz odwiesić tego użytkownika?"
+        : "Czy na pewno chcesz zawiesić tego użytkownika?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+      if (isSuspended) {
+        await unsuspendUser(user.id);
+      } else {
+        await suspendUser(user.id);
+      }
+
+      // Aktualizacja użytkownika w React bez ponownego pobierania listy
+      setUsers(prev =>
+        prev.map(u =>
+          u.id === user.id
+            ? { ...u, account_suspended: !isSuspended }
+            : u
+        )
+      );
+
+    } catch (error) {
+      console.error("Błąd zmiany statusu konta:", error);
+      alert("Nie udało się zmienić statusu konta.");
+    }
+  }}
+>
+  {user.account_suspended === true
+    ? "Odwieś konto"
+    : "Zawieś konto"}
+</button>
 
       <button
         className={styles.removeBtn}
@@ -197,6 +327,17 @@ const Row = ({ index, style, users }) => {
           );
 
           if (!confirmed) return;
+
+try {
+  await removeUser(user.id);
+
+  setUsers(prev =>
+    prev.filter(u => u.id !== user.id)
+  );
+} catch (error) {
+  console.error("Błąd usuwania użytkownika:", error);
+  alert("Nie udało się usunąć użytkownika.");
+}
 
           // TODO
           // await removeUser(user.id);
@@ -221,7 +362,7 @@ const Row = ({ index, style, users }) => {
        rowHeight={150}
        height={200}
        width={200}
-       rowProps={{ users, navigate }}
+       rowProps={{ users, navigate, setUsers  }}
            />
            )}
 

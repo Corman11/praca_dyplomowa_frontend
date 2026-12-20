@@ -8,6 +8,8 @@ import './App.css';
 import AdminLayout from './Layouts/AdminLayout';
 
 import AdminPanel from './AdminView/AdminPanel';
+import GlobalAnnounce from './AdminView/GlobalAnnounce';
+import ApprovePhotosPanel from './AdminView/ApprovePhotosPanel';
 
 
 import UserPanel from './UserInterface/UserPanel';
@@ -72,7 +74,11 @@ function App() {
                 </ProtectedRoute>
               }
             >
-              <Route path="create" element={<AdminPanel />} />
+              <Route path="users" element={<AdminPanel />} />
+                            <Route path="photos" element={<ApprovePhotosPanel />} />
+                                          <Route path="announce" element={<GlobalAnnounce />} />
+
+
               {/* <Route path="posts" element={<PostsHistory />} />
               <Route path="create" element={<CreatePost />} />
               <Route path="comments" element={<CommentsMod />} />

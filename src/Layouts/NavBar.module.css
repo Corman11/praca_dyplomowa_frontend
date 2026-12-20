@@ -102,3 +102,88 @@
 .logoutBtn:hover {
   background: #ddd;
 }
+
+.hamburger {
+display: none;
+border: none;
+background: transparent;
+cursor: pointer;
+padding: 8px;
+}
+
+.hamburger span {
+display: block;
+width: 27px;
+height: 3px;
+margin: 5px 0;
+background-color: #285c3c;
+border-radius: 3px;
+transition: 0.3s;
+}
+
+/* Telefon i mniejsze tablety */
+@media (max-width: 768px) {
+.navbar {
+min-height: 60px;
+padding: 10px 18px;
+flex-wrap: wrap;
+}
+
+.logo {
+    font-size: 16px;
+}
+
+.hamburger {
+    display: block;
+}
+
+.menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 15px 20px;
+    background-color: white;
+    box-shadow: 0 5px 8px rgba(0, 0, 0, 0.1);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+        background: rgba(0, 55, 190, 0.97);
+
+}
+
+.menuOpen {
+    display: flex;
+}
+
+.center {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+}
+
+.center a {
+     color: #ffffff;
+    padding: 15px 5px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.right {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+}
+
+.welcome {
+    text-align: center;
+}
+
+.logoutBtn,
+
+.loginBtn {
+    text-align: center;
+    padding: 12px;
+}
+}

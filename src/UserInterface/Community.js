@@ -11,9 +11,58 @@ import { useNavigate } from 'react-router-dom';
 
 import { getUsersMeeting } from '../RestApiRequests';
 
-import { getTracks } from '../RestApiRequests';
+import { API_URL } from '../config';
 
+// import { getTracks } from '../RestApiRequests';
 
+export async function getTracks(page = 0, size = 10, location = null, filters = {}) {
+    const tokenData = JSON.parse(localStorage.getItem("token"));
+    const token = tokenData?.accessToken;
+
+    const params = new URLSearchParams({
+        page: String(page),
+        size: String(size)
+    });
+
+    if (location) {
+        params.append("latitude", String(location.latitude));
+        params.append("longitude", String(location.longitude));
+        params.append("radius", String(location.radius));
+    }
+
+    if (filters.trackType) {
+        params.append("trackType", filters.trackType);
+    }
+
+    if (filters.minRating) {
+        params.append("minRating", filters.minRating);
+    }
+
+    if (filters.search) {
+        params.append("search", filters.search);
+    }
+
+    if (filters.sortBy) {
+        params.append("sortBy", filters.sortBy);
+    }
+
+    const response = await fetch(
+        `${API_URL}/api/tracks/getTracks?${params.toString()}`,
+        {
+            method: "GET",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
+            }
+        }
+    );
+
+    if (!response.ok) {
+        throw new Error("Nie udało się pobrać szlaków.");
+    }
+
+    return response.json();
+}
 
 export default function Community({ onClose }) {
 
@@ -25,28 +74,160 @@ const [tracks, setTracks]  = useState([]);
 
 const [newRoute, setNewRoute] = useState(null);
 
+const [filters, setFilters] = useState(() => {
+  const savedFilters = sessionStorage.getItem("communityFilters");
+
+  return savedFilters
+    ? JSON.parse(savedFilters)
+    : {
+        trackType: "",
+        minRating: "",
+        search: "",
+        sortBy: "newest"
+      };
+});
+
+useEffect(() => {
+  sessionStorage.setItem("communityFilters", JSON.stringify(filters));
+}, [filters]);
+
+const [currentPage, setCurrentPage] = useState(() => {
+  return Number(sessionStorage.getItem("communityPage") || 0);
+});
+
+const [locationFilters, setLocationFilters] = useState(() => {
+  const saved = sessionStorage.getItem("communityLocation");
+
+  return saved ? JSON.parse(saved) : null;
+});
+
+useEffect(() => {
+  sessionStorage.setItem("communityPage", String(currentPage));
+}, [currentPage]);
+
+useEffect(() => {
+  if (locationFilters) {
+    sessionStorage.setItem(
+      "communityLocation",
+      JSON.stringify(locationFilters)
+    );
+  } else {
+    sessionStorage.removeItem("communityLocation");
+  }
+}, [locationFilters]);const [totalPages, setTotalPages] = useState(0);
+
+const tracksPerPage = 10;
+
+
+
+const [radius, setRadius] = useState(20);
+
+
+const [loading, setLoading] = useState(false);
+const [error, setError] = useState("");
 
 const [selectedTrack, setSelectedTrack] = useState(null);
 
+const getUserLocation = () => {
+    return new Promise((resolve, reject) => {
+        if (!navigator.geolocation) {
+            reject(new Error("Twoja przeglądarka nie obsługuje lokalizacji."));
+            return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                resolve({
+                    latitude: position.coords.latitude,
+                    longitude: position.coords.longitude
+                });
+            },
+            (error) => {
+                reject(error);
+            },
+            {
+                enableHighAccuracy: true,
+                timeout: 10000,
+                maximumAge: 60000
+            }
+        );
+    });
+};
 
 
+
+
+const loadTracks = async (
+    page = 0,
+    location = locationFilters,
+    currentFilters = filters
+) => {
+    try {
+        setLoading(true);
+        setError("");
+
+        const data = await getTracks(
+            page,
+            tracksPerPage,
+            location,
+            currentFilters
+        );
+
+        setTracks(data.content || []);
+        setCurrentPage(data.number);
+        setTotalPages(data.totalPages);
+
+    } catch (err) {
+        console.error("Błąd pobierania szlaków:", err);
+        setError(err.message);
+    } finally {
+        setLoading(false);
+    }
+};
+const handleFindNearby = async () => {
+    try {
+        setLoading(true);
+        setError("");
+
+        const userLocation = await getUserLocation();
+
+        const filters = {
+            latitude: userLocation.latitude,
+            longitude: userLocation.longitude,
+            radius: Number(radius)
+        };
+
+        setLocationFilters(filters);
+
+        await loadTracks(0, filters);
+
+    } catch (err) {
+        console.error("Błąd lokalizacji:", err);
+        setError(
+            err.message || "Nie udało się pobrać lokalizacji."
+        );
+    }
+};
+
+
+const handleClearLocationFilter = () => {
+    setLocationFilters(null);
+    loadTracks(0, null);
+};
+
+
+useEffect(() => {
+    loadTracks(0);
+}, []);
  
 
 
  
 
-    useEffect(() => {
-        getUsersMeeting()
-          .then(data => {
-          setUsers(data.$values || data)})
-          .catch(err => console.error(err));
-
-          getTracks()
-    .then(data => {
-      setTracks(data.$values || data);
-    })
-    .catch(err => console.error(err));
-      }, []);
+  useEffect(() => {
+  getUsersMeeting();
+  loadTracks(currentPage, locationFilters, filters);
+}, []);
 
    const inviteUser = (user) => {
   if (!user) return;
@@ -59,6 +240,7 @@ const [selectedTrack, setSelectedTrack] = useState(null);
     return [...prev, user];
   });
 };
+
 
 
 
@@ -139,7 +321,7 @@ const updateUserList = (index, field, value) => {
       >
 
       
-        
+
 
 
 
@@ -147,19 +329,171 @@ const updateUserList = (index, field, value) => {
 
 <div className={styles.container}>
   {tracks.length === 0 ? (
-    <p>Ups, w naszej bazie nie ma jeszcze slaków</p>
+    <p>Ups, w naszej bazie nie ma jeszcze szlaków.</p>
   ) : (
-    <List
-      rowComponent={TrackRow}
-      rowCount={tracks.length}
-      rowHeight={180}
-      height={window.innerHeight - 200}
-      width="100%"
-      rowProps={{ tracks }}
+    <>
+      <List
+        rowComponent={TrackRow}
+        rowCount={tracks.length}
+        rowHeight={180}
+        height={Math.min(tracks.length * 180, window.innerHeight - 300)}
+        width="100%"
+        rowProps={{ tracks }}
+      />
+
+              <div className="locationFilter">
+    <label htmlFor="radius">
+        Maksymalna odległość od Ciebie:
+    </label>
+
+    <select
+        id="radius"
+        value={radius}
+        onChange={(e) => setRadius(e.target.value)}
+    >
+        <option value={5}>5 km</option>
+        <option value={10}>10 km</option>
+        <option value={20}>20 km</option>
+        <option value={50}>50 km</option>
+        <option value={100}>100 km</option>
+    </select>
+
+    <button
+        onClick={handleFindNearby}
+        disabled={loading}
+    >
+        {loading ? "Wyszukiwanie..." : "Znajdź szlaki w pobliżu"}
+    </button>
+
+    {locationFilters && (
+        <button
+            onClick={handleClearLocationFilter}
+            disabled={loading}
+        >
+            Wyczyść filtr lokalizacji
+        </button>
+    )}
+
+    <div className={styles.filtersContainer}>
+
+    <input
+        type="text"
+        placeholder="Szukaj szlaku po nazwie..."
+        value={filters.search}
+        onChange={(e) =>
+            setFilters(prev => ({
+                ...prev,
+                search: e.target.value
+            }))
+        }
     />
-  )}
+
+    <select
+        value={filters.trackType}
+        onChange={(e) =>
+            setFilters(prev => ({
+                ...prev,
+                trackType: e.target.value
+            }))
+        }
+    >
+        <option value="">Wszystkie typy tras</option>
+        <option value="MTB">MTB</option>
+        <option value="SZOSOWY">Szosowy</option>
+        <option value="GRAVEL">Gravel</option>
+        <option value="ROWEROWY">Turystyczny</option>
+    </select>
+
+    <select
+        value={filters.minRating}
+        onChange={(e) =>
+            setFilters(prev => ({
+                ...prev,
+                minRating: e.target.value
+            }))
+        }
+    >
+        <option value="">Każda ocena</option>
+        <option value="3">Minimum 3 ⭐</option>
+        <option value="4">Minimum 4 ⭐</option>
+        <option value="4.5">Minimum 4.5 ⭐</option>
+    </select>
+
+    <select
+        value={filters.sortBy}
+        onChange={(e) =>
+            setFilters(prev => ({
+                ...prev,
+                sortBy: e.target.value
+            }))
+        }
+    >
+        <option value="newest">Najnowsze</option>
+        <option value="rating">Najwyżej oceniane</option>
+        <option value="popular">Najpopularniejsze</option>
+    </select>
+
+    <button
+        onClick={() => loadTracks(0, locationFilters, filters)}
+        disabled={loading}
+    >
+        {loading ? "Filtrowanie..." : "Zastosuj filtry"}
+    </button>
+
+    <button
+        onClick={() => {
+            const emptyFilters = {
+                trackType: "",
+                minRating: "",
+                search: "",
+                sortBy: "newest"
+            };
+
+            setFilters(emptyFilters);
+            loadTracks(0, locationFilters, emptyFilters);
+        }}
+        disabled={loading}
+    >
+        Wyczyść filtry
+    </button>
+
 </div>
 
+    {error && <p className="error">{error}</p>}
+</div>
+
+      <div className={styles.pagination}>
+        <button
+          onClick={() => loadTracks(currentPage - 1)}
+          disabled={currentPage === 0}
+        >
+          Poprzednia
+        </button>
+
+        {Array.from({ length: totalPages }, (_, index) => (
+          <button
+            key={index}
+            onClick={() => loadTracks(index)}
+            className={
+              currentPage === index
+                ? styles.activePage
+                : ''
+            }
+          >
+            {index + 1}
+          </button>
+        ))}
+
+        <button
+          onClick={() => loadTracks(currentPage + 1)}
+          disabled={currentPage >= totalPages - 1}
+        >
+          Następna
+        </button>
+      </div>
+    </>
+  )}
+</div>
 
 
  

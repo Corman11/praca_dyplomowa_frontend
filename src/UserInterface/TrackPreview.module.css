@@ -479,3 +479,44 @@
     height: 320px;
   }
 }
+
+
+
+.imageGallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.trackImage {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.trackImage:hover {
+    transform: scale(1.03);
+}
+
+
+.stars {
+  margin: 4px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.starbutton {
+  font-size: 3rem;
+  outline: none;
+  border: none;
+  padding: 0;
+  background-color: transparent;
+  cursor: pointer;
+  color: rgb(0, 3, 159);
+}

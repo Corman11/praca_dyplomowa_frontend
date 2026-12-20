@@ -7,6 +7,10 @@ import TrackMap from "./OpenStreetMapTrackView";
 
 import { useNavigate } from "react-router-dom";
 
+import Popup from "./popup";
+
+import { API_URL } from "../config";
+
 export default function TrackPreview() {
   const { id } = useParams();
 
@@ -14,7 +18,87 @@ export default function TrackPreview() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+
+  const [ratingSubmitting, setRatingSubmitting] = useState(false);
+
+  const [createMeetingOpen, setCreateMeetingOpen] = useState(false);
+
+
   const navigate = useNavigate();
+
+      //Wyświetlanie gwiazdek
+const renderStars = (rating) => {
+  return Array.from({ length: 5 }, (_, i) => (
+    <span key={i}>
+      {i < Math.round(rating) ? "★" : "☆"}
+    </span>
+  ));
+};
+
+ let data = [1, 2, 3, 4, 5];
+  const [rating, setRating] = useState(0);
+
+const sendRating = async (trackId, rating) => {
+  try {
+    const tokenData = JSON.parse(localStorage.getItem("token"));
+
+    if (!tokenData?.accessToken) {
+      throw new Error("Brak tokenu autoryzacyjnego");
+    }
+
+    const response = await fetch(
+      `${API_URL}/api/tracks/updateTrackRating/${trackId}`,
+      {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${tokenData.accessToken}`,
+        },
+        body: JSON.stringify(  rating  ),
+      }
+    );
+
+    if (!response.ok) {
+      const errorMessage = await response.text();
+      throw new Error(errorMessage || "Nie udało się zapisać oceny");
+    }
+
+    return true;
+  } catch (error) {
+    console.error("Błąd podczas wysyłania oceny:", error);
+    throw error;
+  }
+};
+
+const refreshTrack = async () => {
+    const updatedTrack = await getTrackPreview(id);
+    setTrack(updatedTrack);
+};
+
+const handleSendRating = async () => {
+    if (rating === 0) return;
+
+    try {
+        setRatingSubmitting(true);
+
+        // 1. Wysyłamy ocenę do backendu
+        await sendRating(track.id, rating);
+
+        // 2. Pobieramy ponownie aktualne dane szlaku
+        const updatedTrack = await getTrackPreview(id);
+
+        // 3. Aktualizujemy stan komponentu
+        setTrack(updatedTrack);
+
+        // 4. Zerujemy wybrane gwiazdki
+        setRating(0);
+
+    } catch (error) {
+        console.error("Nie udało się zapisać oceny:", error);
+    } finally {
+        setRatingSubmitting(false);
+    }
+};
 
   useEffect(() => {
     if (!id) {
@@ -24,7 +108,10 @@ export default function TrackPreview() {
     setLoading(true);
 
     getTrackPreview(id)
+    
       .then(data => {
+        console.log("CAŁY TRACK:", data);
+    console.log("ZDJĘCIA:", data.images);
         setTrack(data);
       })
       .catch(err => {
@@ -52,6 +139,8 @@ export default function TrackPreview() {
   <main className={styles.page}>
 
     <div className={styles.trackPreview}>
+
+      
 
       {/* NAGŁÓWEK */}
       <header className={styles.header}>
@@ -83,13 +172,15 @@ export default function TrackPreview() {
           {track.track_type}
         </span>
 
+
+
       </header>
 
 
       {/* GŁÓWNA ZAWARTOŚĆ */}
       <div className={styles.content}>
 
-        {/* LEWA STRONA */}
+        {/* LEWA  */}
         <section className={styles.info}>
 
           <div className={styles.card}>
@@ -100,6 +191,17 @@ export default function TrackPreview() {
               {track.description || "Brak opisu szlaku."}
             </p>
 
+
+<button
+  type="button"
+  onClick={() => setCreateMeetingOpen(true)}
+>
+  + Utwórz spotkanie z tym szlakiem
+</button>
+
+<button onClick={() => navigate("/community")}>
+  Powrót
+</button>
           </div>
 
 
@@ -144,6 +246,57 @@ export default function TrackPreview() {
 
                
               </div>
+
+        <div className={styles.card}>
+
+    <h2>Ocena: {renderStars(track.rating || 0)}</h2>
+
+     <h2>Podaj ocenę</h2>
+
+    <div className={styles.stars}>
+      {data.map((_, index) => {
+        const starIndex = index + 1;
+
+        return (
+          <button className={styles.starbutton} key={starIndex} onClick={() => setRating(starIndex)}>
+            {starIndex <= rating ? "★" : "☆"}
+          </button>
+        );
+      })}
+
+      <button
+    type="button"
+    disabled={rating === 0 || ratingSubmitting}
+    onClick={handleSendRating}
+>
+    {ratingSubmitting ? "Zapisywanie..." : "Wyślij ocenę"}
+</button>
+    </div>
+
+
+
+   <h2>Galeria zdjęć</h2>
+
+{track.contentApprovedByAdmin === true ? (
+    track.images && track.images.length > 0 ? (
+        <div className={styles.imageGallery}>
+            {track.images.map((image) => (
+                <img
+                    key={image.id}
+                    src={`${API_URL}${image.url}`}
+                    alt={`Zdjęcie szlaku ${track.name}`}
+                    className={styles.trackImage}
+                />
+            ))}
+        </div>
+    ) : (
+        <p>Brak zdjęć dla tego szlaku.</p>
+    )
+) : (
+    <p>Zdjęcia będą widoczne po zatwierdzeniu przez administratora.</p>
+)}
+</div>
+
               <button
               type="button"
               onClick={() => navigate(`/tracks/${id}/ride`)}
@@ -180,6 +333,13 @@ export default function TrackPreview() {
       </div>
 
     </div>
+
+    {createMeetingOpen && (
+  <Popup
+    track={track}
+    onClose={() => setCreateMeetingOpen(false)}
+  />
+)}
 
   </main>
 );

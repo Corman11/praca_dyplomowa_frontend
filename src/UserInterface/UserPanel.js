@@ -12,6 +12,10 @@ import { API_URL } from '../config.js';
 import { getMyInvitations } from '../RestApiRequests.js';
 import { acceptInvitation } from '../RestApiRequests.js';
 import { rejectInvitation } from '../RestApiRequests.js';
+import { getAdminMEssages } from '../RestApiRequests.js';
+
+
+import { useAuth } from '../contexts/AuthContext.js';
 
 
 
@@ -88,6 +92,8 @@ async function getMyData() {
 
 export default function UserPanel() {
 
+  const {user} = useAuth();
+
 
 const navigate = useNavigate();
 
@@ -99,6 +105,22 @@ const [invitations, setInvitations] = useState([]);
 
 const [createMeetingPanelOpen, setCreateMeetingPanelOpen] = useState(false); 
 
+
+const [adminMessages, setAdminMessages] = useState([]);
+
+const [selectedAdminMessage, setSelectedAdminMessage] = useState(null);
+
+const [selectedInvitation, setSelectedInvitation] = useState(null);
+
+
+
+const pendingInvitations = invitations.filter(
+  invitation => invitation.status === "PENDING"
+);
+
+const acceptedInvitations = invitations.filter(
+  invitation => invitation.status === "ACCEPTED"
+);
  
 
 
@@ -115,6 +137,29 @@ const [createMeetingPanelOpen, setCreateMeetingPanelOpen] = useState(false);
       setInvitations(data);
     })
     .catch(err => console.error(err));
+}, []);
+
+
+
+useEffect(() => {
+  async function loadAdminMessages() {
+    try {
+      const data = await getAdminMEssages();
+
+      setAdminMessages(
+        Array.isArray(data)
+          ? data
+          : Array.isArray(data?.$values)
+            ? data.$values
+            : []
+      );
+    } catch (err) {
+      console.error("Błąd pobierania ogłoszeń:", err);
+      setAdminMessages([]);
+    }
+  }
+
+  loadAdminMessages();
 }, []);
 
 
@@ -244,36 +289,66 @@ const [createMeetingPanelOpen, setCreateMeetingPanelOpen] = useState(false);
 //     </div>
 //   );
 // };
+const AdminMessageRow = ({ index, style, messages, onSelect }) => {
+  const message = messages[index];
 
-const Row = ({ index, style, invitations }) => {
+  return (
+    <button
+      type="button"
+      style={style}
+      className={styles.adminMessageListItem}
+      onClick={() => onSelect(message)}
+    >
+      <div className={styles.adminMessageListIcon}>
+        📢
+      </div>
+
+      <div className={styles.adminMessageListContent}>
+        <h3>{message.title}</h3>
+
+        <p>
+          {message.message?.length > 100
+            ? `${message.message.substring(0, 100)}...`
+            : message.message}
+        </p>
+
+        <span>
+          📅 {message.time
+            ? new Date(message.time).toLocaleString('pl-PL')
+            : 'Brak daty'}
+        </span>
+      </div>
+
+      <div className={styles.adminMessageListArrow}>
+        →
+      </div>
+    </button>
+  );
+};
+const Row = ({ index, style, invitations, onSelect }) => {
   const invitation = invitations[index];
 
   return (
     <div style={style} className={styles.invitationRow}>
-
       <div className={styles.invitationInfo}>
-
-        <div className={styles.meetingIcon}>
-          📅
-        </div>
+        <div className={styles.meetingIcon}>🚴</div>
 
         <div>
           <h3>{invitation.name}</h3>
 
           <p>
-            📅 {new Date(invitation.dateTime).toLocaleString('pl-PL')}
+            {invitation.time
+              ? new Date(invitation.time).toLocaleString("pl-PL")
+              : "Brak daty"}
           </p>
 
           <p>
-            🚴 {invitation.track_name}
+            {invitation.track_name || "Brak przypisanego szlaku"}
           </p>
         </div>
-
       </div>
 
-
       <div className={styles.invitationActions}>
-
         <span
           className={
             invitation.status === "PENDING"
@@ -284,62 +359,14 @@ const Row = ({ index, style, invitations }) => {
           {invitation.status}
         </span>
 
-
-        {invitation.status === "PENDING" && (
-          <div className={styles.invitationButtons}>
-
-            <button
-              className={styles.acceptBtn}
-              onClick={async () => {
-
-                try {
-
-                  await acceptInvitation(invitation.id);
-
-                  setInvitations(prev =>
-                    prev.filter(i => i.id !== invitation.id)
-                  );
-
-                } catch (err) {
-
-                  console.error(err);
-                  alert("Nie udało się zaakceptować zaproszenia");
-
-                }
-              }}
-            >
-              ✓ Akceptuj
-            </button>
-
-
-            <button
-              className={styles.rejectBtn}
-              onClick={async () => {
-
-                try {
-
-                  await rejectInvitation(invitation.id);
-
-                  setInvitations(prev =>
-                    prev.filter(i => i.id !== invitation.id)
-                  );
-
-                } catch (err) {
-
-                  console.error(err);
-                  alert("Nie udało się odrzucić zaproszenia");
-
-                }
-              }}
-            >
-              ✕ Odrzuć
-            </button>
-
-          </div>
-        )}
-
+        <button
+          type="button"
+          className={styles.acceptBtn}
+          onClick={() => onSelect(invitation)}
+        >
+          Zobacz spotkanie
+        </button>
       </div>
-
     </div>
   );
 };
@@ -351,7 +378,7 @@ return (
     <div className={styles.dashboardHeader}>
       <div>
         <h1>Panel użytkownika</h1>
-        <p>Rowerzysta: </p>
+        <p>Rowerzysta: {user?.username || "user"} </p>
       </div>
     </div>
 
@@ -359,22 +386,7 @@ return (
     {/* Szybkie akcje */}
     <div className={styles.actionsGrid}>
 
-      <div className={styles.actionCard}>
-
-        <div className={styles.actionContent}>
-          <h2>Utwórz spotkanie</h2>
-          <p>
-            Zorganizuj nowe spotkanie dla społeczności.
-          </p>
-
-          <button
-            className={styles.primaryBtn}
-            onClick={() => setCreateMeetingPanelOpen(true)}
-          >
-            + Utwórz spotkanie
-          </button>
-        </div>
-      </div>
+   
 
 
       
@@ -392,17 +404,273 @@ return (
     )}
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+    {selectedAdminMessage && (
+  <div
+    className={styles.adminMessageOverlay}
+    onClick={() => setSelectedAdminMessage(null)}
+  >
+    <div
+      className={styles.adminMessagePopup}
+      onClick={(e) => e.stopPropagation()}
+    >
+
+      <div className={styles.adminMessagePopupHeader}>
+        <div className={styles.adminMessagePopupIcon}>
+          📢
+        </div>
+
+        <button
+          type="button"
+          className={styles.adminMessageClose}
+          onClick={() => setSelectedAdminMessage(null)}
+        >
+          ×
+        </button>
+      </div>
+<div className={styles.adminMessagePopupBody}>
+  <span className={styles.adminMessageLabel}>
+    OGŁOSZENIE ADMINISTRATORA
+  </span>
+
+  <h2>{selectedAdminMessage.title}</h2>
+
+  <p className={styles.adminMessageFullContent}>
+    {selectedAdminMessage.message}
+  </p>
+
+  <span className={styles.adminMessageDate}>
+    📅 {selectedAdminMessage.time
+      ? new Date(selectedAdminMessage.time).toLocaleString('pl-PL')
+      : 'Brak daty'}
+  </span>
+
+  <div className={styles.adminMessageDivider}></div>
+</div>
+      <div className={styles.adminMessagePopupFooter}>
+        <button
+          type="button"
+          onClick={() => setSelectedAdminMessage(null)}
+        >
+          Zamknij
+        </button>
+      </div>
+
+    </div>
+  </div>
+)}
+
+
+
+{selectedInvitation && (
+  <div
+    className={styles.adminMessageOverlay}
+    onClick={() => setSelectedInvitation(null)}
+  >
+    <div
+      className={styles.adminMessagePopup}
+      onClick={(e) => e.stopPropagation()}
+    >
+      <div className={styles.adminMessagePopupHeader}>
+        <div className={styles.adminMessagePopupIcon}>
+          🚴
+        </div>
+
+        <button
+          type="button"
+          className={styles.adminMessageClose}
+          onClick={() => setSelectedInvitation(null)}
+        >
+          ×
+        </button>
+      </div>
+
+      <div className={styles.adminMessagePopupBody}>
+        <span className={styles.adminMessageLabel}>
+          ZAPROSZENIE NA SPOTKANIE
+        </span>
+
+        <h2>{selectedInvitation.name}</h2>
+
+        <p>
+          <strong>Data i godzina:</strong>{" "}
+          {selectedInvitation.time
+            ? new Date(selectedInvitation.time).toLocaleString("pl-PL")
+            : "Brak informacji"}
+        </p>
+
+       <div className={styles.trackPreview}>
+  <strong>Szlak:</strong>
+
+  {selectedInvitation.trackDeletedByAdmin ? (
+    <p>
+      Szlak przypisany do tego spotkania został usunięty
+      przez administrację.
+    </p>
+  ) : selectedInvitation.trackId ? (
+    <>
+      <p>{selectedInvitation.track_name}</p>
+
+      <a
+        href={`${API_URL}/tracks/${selectedInvitation.trackId}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={styles.trackLink}
+      >
+        Zobacz trasę →
+      </a>
+    </>
+  ) : (
+    <p>Nie przypisano szlaku.</p>
+  )}
+</div>
+
+        {selectedInvitation.trackDeletedByAdmin && (
+          <p>
+            Szlak przypisany do tego spotkania został usunięty
+            przez administrację.
+          </p>
+        )}
+
+        {selectedInvitation.description && (
+          <p>
+            <strong>Opis spotkania:</strong>
+            <br />
+            {selectedInvitation.description}
+          </p>
+        )}
+
+        <div className={styles.adminMessageDivider}></div>
+      </div>
+
+      <div className={styles.adminMessagePopupFooter}>
+        {selectedInvitation.status === "PENDING" && (
+          <>
+            <button
+              type="button"
+              className={styles.acceptBtn}
+              onClick={async () => {
+                try {
+                  await acceptInvitation(selectedInvitation.id);
+
+                  setInvitations(prev =>
+                    prev.filter(i => i.id !== selectedInvitation.id)
+                  );
+
+                  setSelectedInvitation(null);
+                } catch (err) {
+                  console.error(err);
+                  alert("Nie udało się zaakceptować zaproszenia");
+                }
+              }}
+            >
+              ✓ Akceptuj
+            </button>
+
+            <button
+              type="button"
+              className={styles.rejectBtn}
+              onClick={async () => {
+                try {
+                  await rejectInvitation(selectedInvitation.id);
+
+                  setInvitations(prev =>
+                    prev.filter(i => i.id !== selectedInvitation.id)
+                  );
+
+                  setSelectedInvitation(null);
+                } catch (err) {
+                  console.error(err);
+                  alert("Nie udało się odrzucić zaproszenia");
+                }
+              }}
+            >
+              ✕ Odrzuć
+            </button>
+          </>
+        )}
+
+        <button
+          type="button"
+          onClick={() => setSelectedInvitation(null)}
+        >
+          Zamknij
+        </button>
+      </div>
+    </div>
+  </div>
+)}
+
+
+
+
+
+
+
+
+
+
+
+
     {/* Powiadomienia */}
     <section className={styles.dashboardSection}>
       <div className={styles.sectionHeader}>
-        <div>
-          <h2>Powiadomienia Globalne</h2>
-        </div>
+        
+<div className={styles.messagesList}>
+<section className={styles.dashboardSection}>
+
+  <div className={styles.sectionHeader}>
+    <div>
+      <h2>Powiadomienia globalne</h2>
+      <p>Wiadomości i ogłoszenia od administratora.</p>
+    </div>
+
+    {adminMessages.length > 0 && (
+      <span className={styles.counter}>
+        {adminMessages.length}
+      </span>
+    )}
+  </div>
+
+  <div className={styles.adminMessagesContainer}>
+    {adminMessages.length === 0 ? (
+      <div className={styles.emptyBox}>
+        <span className={styles.emptyIcon}>📭</span>
+        <h3>Brak nowych powiadomień</h3>
+        <p>Administrator nie opublikował jeszcze żadnych wiadomości.</p>
+      </div>
+    ) : (
+      <List
+        rowComponent={AdminMessageRow}
+        rowCount={adminMessages.length}
+        rowHeight={105}
+        height={Math.min(adminMessages.length * 105, 420)}
+        width="100%"
+        rowProps={{
+          messages: adminMessages,
+          onSelect: setSelectedAdminMessage
+        }}
+      />
+    )}
+  </div>
+
+</section>
+
+</div>
+
       </div>
 
-      <div className={styles.emptyBox}>
-        <p>Brak nowych powiadomień.</p>
-      </div>
     </section>
 
 
@@ -411,48 +679,86 @@ return (
 
       <div className={styles.sectionHeader}>
         <div>
-          <h2>Zaproszenia na spotkania</h2>
+          <h2>Oczekujące zaproszenia</h2>
           <p>
             Tutaj znajdziesz zaproszenia od innych użytkowników.
           </p>
         </div>
 
-        {invitations.length > 0 && (
-          <span className={styles.counter}>
-            {invitations.length}
-          </span>
-        )}
+        {pendingInvitations.length > 0 && (
+  <span className={styles.counter}>
+    {pendingInvitations.length}
+  </span>
+)}
       </div>
 
 
       <div className={styles.invitationsList}>
 
-        {invitations.length === 0 ? (
-          <div className={styles.emptyBox}>
-            <span className={styles.emptyIcon}>📭</span>
-
-            <h3>Brak zaproszeń</h3>
-
-            <p>
-              Nie masz obecnie żadnych zaproszeń na spotkania.
-            </p>
-          </div>
-        ) : (
-
-          <List
-            rowComponent={Row}
-            rowCount={invitations.length}
-            rowHeight={170}
-            height={450}
-            width="100%"
-            rowProps={{ invitations }}
-          />
-
-        )}
+  {pendingInvitations.length === 0 ? (
+  <div className={styles.emptyBox}>
+    <span className={styles.emptyIcon}>📭</span>
+    <h3>Brak oczekujących zaproszeń</h3>
+    <p>Nie masz obecnie żadnych nowych zaproszeń.</p>
+  </div>
+) : (
+  <List
+    rowComponent={Row}
+    rowCount={pendingInvitations.length}
+    rowHeight={170}
+    height={Math.min(pendingInvitations.length * 170, 450)}
+    width="100%"
+    rowProps={{
+      invitations: pendingInvitations,
+      onSelect: setSelectedInvitation
+    }}
+  />
+)}
 
       </div>
 
     </section>
+
+    <section className={styles.dashboardSection}>
+
+  <div className={styles.sectionHeader}>
+    <div>
+      <h2>Zaakceptowane spotkania</h2>
+      <p>Spotkania, w których bierzesz udział.</p>
+    </div>
+
+    {acceptedInvitations.length > 0 && (
+      <span className={styles.counter}>
+        {acceptedInvitations.length}
+      </span>
+    )}
+  </div>
+
+  <div className={styles.invitationsList}>
+
+    {acceptedInvitations.length === 0 ? (
+      <div className={styles.emptyBox}>
+        <span className={styles.emptyIcon}>🚴</span>
+        <h3>Brak zaakceptowanych spotkań</h3>
+        <p>Nie zaakceptowałeś jeszcze żadnego zaproszenia.</p>
+      </div>
+    ) : (
+      <List
+        rowComponent={Row}
+        rowCount={acceptedInvitations.length}
+        rowHeight={170}
+        height={Math.min(acceptedInvitations.length * 170, 450)}
+        width="100%"
+        rowProps={{
+          invitations: acceptedInvitations,
+          onSelect: setSelectedInvitation
+        }}
+      />
+    )}
+
+  </div>
+
+</section>
 
   </div>
 );

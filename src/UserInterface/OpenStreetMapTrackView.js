@@ -145,7 +145,22 @@ const positions = geometry.coordinates.map(
   const start = positions[0];
   const end = positions[positions.length - 1];
 
+
+const googleMapsLink =
+  `https://www.google.com/maps/search/?api=1&query=${start[0]},${start[1]}`;
+
   return (
+    <div>
+
+      <a
+  href={googleMapsLink}
+  target="_blank"
+  rel="noopener noreferrer"
+>
+  Zobacz punkt początkowy w Google Maps
+</a>
+
+
     <MapContainer
       center={start}
       zoom={13}
@@ -181,5 +196,7 @@ const positions = geometry.coordinates.map(
       />
 
     </MapContainer>
+    
+</div>
   );
 }

@@ -44,14 +44,46 @@ const [users, setUsers] = useState([]);
     }));
   };
 
-  const handleImagesChange = (e) => {
-    const files = Array.from(e.target.files);
+const handleImagesChange = (e) => {
 
-    setImages(prev => [
-      ...prev,
-      ...files
-    ]);
-  };
+  const files = Array.from(e.target.files);
+
+  const allowedFormats = [
+    "image/png",
+    "image/jpeg",
+    "image/webp"
+  ];
+
+  const maxSize = 5 * 1024 * 1024;
+
+  if (images.length + files.length > 5) {
+    alert("Możesz dodać maksymalnie 5 zdjęć.");
+    e.target.value = "";
+    return;
+  }
+
+  for (const file of files) {
+
+    if (!allowedFormats.includes(file.type)) {
+      alert(`Nieprawidłowy format pliku: ${file.name}`);
+      e.target.value = "";
+      return;
+    }
+
+    if (file.size > maxSize) {
+      alert(`Plik ${file.name} przekracza limit 5 MB.`);
+      e.target.value = "";
+      return;
+    }
+  }
+
+  setImages(prev => [
+    ...prev,
+    ...files
+  ]);
+
+  e.target.value = "";
+};
 
   const removeImage = (index) => {
     setImages(prev =>
@@ -212,7 +244,8 @@ const updateUserList = (index, field, value) => {
           name="title"
           value={track.title}
           onChange={handleChange}
-        
+         minLength={3}
+  maxLength={60}
           required
         />
       </label>
@@ -241,8 +274,13 @@ const updateUserList = (index, field, value) => {
           name="description"
           value={track.description}
           onChange={handleChange}
+          minLength={3}
+          maxLength={500}
           placeholder="Opisz trasę, jej charakter i najciekawsze miejsca..."
         />
+        <p>
+  {track.description.length}/500
+</p>
       </label>
 
       <label>
@@ -253,7 +291,13 @@ const updateUserList = (index, field, value) => {
           accept="image/png,image/jpeg,image/webp"
           multiple
           onChange={handleImagesChange}
+            disabled={images.length >= 5}
+
         />
+
+        <p>
+  Dodano zdjęć: {images.length}/5
+</p>
       </label>
 
       {images.length > 0 && (
