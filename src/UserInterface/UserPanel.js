@@ -90,6 +90,30 @@ async function getMyData() {
 // }
 
 
+export async function getMeetingDetails(meetingId) {
+  const token = JSON.parse(localStorage.getItem("token")).accessToken;
+
+  const response = await fetch(
+    `${API_URL}/api/meetings/mettingDetails/${meetingId}`,
+    {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error("Nie udało się pobrać szczegółów spotkania.");
+  }
+
+  return response.json();
+}
+
+
+
+
 export default function UserPanel() {
 
   const {user} = useAuth();
@@ -110,7 +134,14 @@ const [adminMessages, setAdminMessages] = useState([]);
 
 const [selectedAdminMessage, setSelectedAdminMessage] = useState(null);
 
+
+//popup invitation
+
 const [selectedInvitation, setSelectedInvitation] = useState(null);
+const [participants, setParticipants] = useState([]);
+const [meetingDetails, setMeetingDetails] = useState(null);
+const [loadingParticipants, setLoadingParticipants] = useState(false);
+const [participantsError, setParticipantsError] = useState(false);
 
 
 
@@ -161,6 +192,52 @@ useEffect(() => {
 
   loadAdminMessages();
 }, []);
+
+useEffect(() => {
+  if (!selectedInvitation) return;
+
+  let cancelled = false;
+
+  async function loadMeetingDetails() {
+    setLoadingParticipants(true);
+    setParticipants([]);
+    setMeetingDetails(null);
+    setParticipantsError(false);
+
+    try {
+      const data = await getMeetingDetails(
+        selectedInvitation.meetingID
+      );
+
+      console.log("Meeting details JSON:", JSON.stringify(data, null, 2));
+
+
+      if (!cancelled) {
+        setMeetingDetails(data);
+        setParticipants(data.participants || []);
+      }
+
+    } catch (err) {
+      console.error("Błąd pobierania spotkania:", err);
+
+      if (!cancelled) {
+        setParticipantsError(true);
+      }
+
+    } finally {
+      if (!cancelled) {
+        setLoadingParticipants(false);
+      }
+    }
+  }
+
+  loadMeetingDetails();
+
+  return () => {
+    cancelled = true;
+  };
+
+}, [selectedInvitation]);
 
 
   //   useEffect(() => {
@@ -337,8 +414,8 @@ const Row = ({ index, style, invitations, onSelect }) => {
           <h3>{invitation.name}</h3>
 
           <p>
-            {invitation.time
-              ? new Date(invitation.time).toLocaleString("pl-PL")
+            {invitation.dateTime
+              ? new Date(invitation.dateTime).toLocaleString("pl-PL")
               : "Brak daty"}
           </p>
 
@@ -550,6 +627,71 @@ return (
             {selectedInvitation.description}
           </p>
         )}
+
+        {/* Organizator spotkania */}
+<div className={styles.organizerSection}>
+  <h3>Organizator spotkania</h3>
+
+  {loadingParticipants ? (
+    <p>Ładowanie organizatora...</p>
+  ) : (
+    <p>
+      👤 {meetingDetails?.organizerName || "Brak informacji"}
+    </p>
+  )}
+</div>
+
+{/* Opis spotkania */}
+<div className={styles.descriptionSection}>
+  <h3>Opis spotkania</h3>
+
+  {loadingParticipants ? (
+    <p>Ładowanie opisu...</p>
+  ) : (
+    <p>
+      {meetingDetails?.description || "Brak opisu spotkania."}
+    </p>
+  )}
+</div>
+
+        <div className={styles.participantsSection}>
+  <h3>Zaproszeni uczestnicy</h3>
+
+  {loadingParticipants ? (
+    <p>Ładowanie uczestników...</p>
+  ) : participantsError ? (
+    <p>Nie udało się pobrać uczestników.</p>
+  ) : participants.length === 0 ? (
+    <p>Brak zaproszonych uczestników.</p>
+  ) : (
+    <ul className={styles.participantsList}>
+      {participants.map(participant => (
+        <li
+          key={participant.userId}
+          className={styles.participantItem}
+        >
+          <span>👤 {participant.username}</span>
+
+          <span
+            className={
+              participant.status === "ACCEPTED"
+                ? styles.acceptedStatus
+                : participant.status === "REJECTED"
+                  ? styles.rejectedStatus
+                  : styles.pendingStatus
+            }
+          >
+            {participant.status === "ACCEPTED"
+              ? "Zaakceptowano"
+              : participant.status === "REJECTED"
+                ? "Odrzucono"
+                : "Oczekuje"}
+          </span>
+        </li>
+      ))}
+    </ul>
+  )}
+</div>
 
         <div className={styles.adminMessageDivider}></div>
       </div>
