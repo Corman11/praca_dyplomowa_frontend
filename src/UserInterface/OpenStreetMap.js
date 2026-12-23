@@ -85,7 +85,7 @@ const endIcon = L.divIcon({
         transform: rotate(45deg);
         line-height: 26px;
       ">
-        Koniec
+        Meta
       </div>
     </div>
   `,
@@ -187,21 +187,25 @@ export default function BikeRouteMap({ onRouteChange }) {
   // DODAWANIE PUNKTU
   // ------------------------------------------------
 
-  const addPoint = (point) => {
-
-    setPoints((prev) => [
-      ...prev,
-      point,
-    ]);
-
-    // Po zmianie punktów poprzednia trasa jest nieaktualna
-    setRoute([]);
-    setError(null);
-
-    if (onRouteChange) {
-      onRouteChange(null);
+const addPoint = (point) => {
+  setPoints((prev) => {
+    // Maksymalnie jeden START i jedna META
+    if (prev.length >= 2 && prev.length === 2) {
+      return [
+        prev[0],
+        prev[1],
+        point,
+      ];
     }
-  };
+
+    return [...prev, point];
+  });
+
+  setRoute([]);
+  setError(null);
+
+  onRouteChange?.(null);
+};
 
   // ------------------------------------------------
   // USUWANIE OSTATNIEGO PUNKTU
@@ -218,6 +222,18 @@ export default function BikeRouteMap({ onRouteChange }) {
       onRouteChange(null);
     }
   };
+
+  const removePoint = (indexToRemove) => {
+  setPoints((prev) =>
+    prev.filter((_, index) => index !== indexToRemove)
+  );
+
+  // Wyznaczona trasa jest już nieaktualna
+  setRoute([]);
+  setError(null);
+
+  onRouteChange?.(null);
+};
 
   // ------------------------------------------------
   // CZYSZCZENIE WSZYSTKICH PUNKTÓW
@@ -258,9 +274,22 @@ export default function BikeRouteMap({ onRouteChange }) {
       // Leaflet: [latitude, longitude]
       // ORS: [longitude, latitude]
 
-      const coordinates = points.map(
-        ([lat, lng]) => [lng, lat]
-      );
+     const start = points[0];
+const end = points[1];
+
+const intermediatePoints = points.slice(2);
+
+// Kolejność: START -> punkty pośrednie -> META
+const orderedPoints = [
+  start,
+  ...intermediatePoints,
+  end,
+];
+
+// Leaflet [lat, lng] -> ORS [lng, lat]
+const coordinates = orderedPoints.map(
+  ([lat, lng]) => [lng, lat]
+);
 
       const response = await fetch(
         "https://api.heigit.org/openrouteservice/v2/directions/cycling-regular/geojson",
@@ -338,9 +367,10 @@ export default function BikeRouteMap({ onRouteChange }) {
       <h2>Tworzenie szlaku rowerowego</h2>
 
       <p>
-        Klikaj na mapie, aby dodawać kolejne punkty
-        trasy. Pierwszy punkt to start, ostatni to meta.
-      </p>
+  Kliknij mapę, aby wyznaczyć kolejno START i METĘ.
+  Następnie możesz dodawać dowolną liczbę punktów pośrednich.
+  Wszystkie punkty możesz przeciągać, aby zmienić ich położenie.
+</p>
 
       {/* INFORMACJE O PUNKTACH */}
 
@@ -350,13 +380,6 @@ export default function BikeRouteMap({ onRouteChange }) {
           Liczba punktów: {points.length}
         </strong>
 
-        {points.length > 0 && (
-          <p>
-            Start: pierwszy punkt
-            {" | "}
-            Meta: ostatni punkt
-          </p>
-        )}
 
       </div>
 
@@ -409,31 +432,80 @@ export default function BikeRouteMap({ onRouteChange }) {
 
       {/* LISTA PUNKTÓW */}
 
-      {points.length > 0 && (
+  {/* LISTA PUNKTÓW */}
 
-        <ol>
-          {points.map((point, index) => (
+{/* LISTA PUNKTÓW */}
 
-            <li key={index}>
+<div
+  style={{
+    height: "180px",
+    overflowY: "auto",
+    overflowX: "hidden",
+    border: "1px solid #ccc",
+    borderRadius: "8px",
+    padding: "10px",
+    marginBottom: "12px",
+    boxSizing: "border-box",
+  }}
+>
+  {points.length === 0 ? (
+    <p style={{ color: "#888" }}>
+      Brak dodanych punktów.
+    </p>
+  ) : (
+    <ol style={{ margin: 0, paddingLeft: "25px" }}>
+      {points.map((point, index) => (
+        <li
+          key={index}
+          style={{
+            marginBottom: "10px",
+            paddingRight: "5px",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              gap: "10px",
+              flexWrap: "wrap",
+            }}
+          >
+            <div>
+              <strong>
+                {index === 0
+                  ? "START"
+                  : index === 1
+                    ? "META"
+                    : `Punkt pośredni ${index - 1}`}
+              </strong>
 
-              {index === 0
-                ? "START"
-                : index === points.length - 1
-                  ? "META"
-                  : `Punkt pośredni ${index}`}
+              <div style={{ fontSize: "13px" }}>
+                {point[0].toFixed(6)}, {point[1].toFixed(6)}
+              </div>
+            </div>
 
-              {" — "}
-
-              {point[0].toFixed(6)},
-              {" "}
-              {point[1].toFixed(6)}
-
-            </li>
-
-          ))}
-        </ol>
-
-      )}
+            <button
+              type="button"
+              onClick={() => removePoint(index)}
+              disabled={loading}
+              style={{
+                color: "white",
+                background: "#dc2626",
+                border: "none",
+                borderRadius: "5px",
+                padding: "5px 10px",
+                cursor: "pointer",
+              }}
+            >
+              Usuń
+            </button>
+          </div>
+        </li>
+      ))}
+    </ol>
+  )}
+</div>
 
       {/* MAPA */}
 
@@ -455,27 +527,47 @@ export default function BikeRouteMap({ onRouteChange }) {
 
         {/* MARKERY */}
 
-        {points.map((point, index) => {
+     {/* MARKERY */}{/* MARKERY */}
 
-          let icon;
+{points.map((point, index) => {
 
-          if (index === 0) {
-            icon = startIcon;
-          } else if (index === points.length - 1) {
-            icon = endIcon;
-          } else {
-            icon = createWaypointIcon(index);
-          }
+  let icon;
 
-          return (
-            <Marker
-              key={index}
-              position={point}
-              icon={icon}
-            />
+  if (index === 0) {
+    icon = startIcon;
+  } else if (index === 1) {
+    icon = endIcon;
+  } else {
+    icon = createWaypointIcon(index - 1);
+  }
+
+  return (
+    <Marker
+      key={index}
+      position={point}
+      icon={icon}
+      draggable={true}
+      eventHandlers={{
+        dragend: (e) => {
+          const newPosition = e.target.getLatLng();
+
+          setPoints((prev) =>
+            prev.map((p, i) =>
+              i === index
+                ? [newPosition.lat, newPosition.lng]
+                : p
+            )
           );
-        })}
 
+          setRoute([]);
+          setError(null);
+
+          onRouteChange?.(null);
+        },
+      }}
+    />
+  );
+})}
         {/* WYZNACZONA TRASA */}
 
         {route.length > 0 && (

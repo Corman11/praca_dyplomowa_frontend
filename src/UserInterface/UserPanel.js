@@ -14,6 +14,11 @@ import { acceptInvitation } from '../RestApiRequests.js';
 import { rejectInvitation } from '../RestApiRequests.js';
 import { getAdminMEssages } from '../RestApiRequests.js';
 
+import {
+  cancelMeeting,
+  dropMeeting
+} from '../RestApiRequests.js';
+
 
 import { useAuth } from '../contexts/AuthContext.js';
 
@@ -116,6 +121,8 @@ export async function getMeetingDetails(meetingId) {
 
 export default function UserPanel() {
 
+  
+
   const {user} = useAuth();
 
 
@@ -143,6 +150,15 @@ const [meetingDetails, setMeetingDetails] = useState(null);
 const [loadingParticipants, setLoadingParticipants] = useState(false);
 const [participantsError, setParticipantsError] = useState(false);
 
+const [activeMeetingTab, setActiveMeetingTab] = useState("PENDING");
+
+
+const handleTrackClick = () => {
+  if (meetingDetails?.trackId != null) {
+    navigate(`/tracks/${meetingDetails.trackId}`);
+  }
+};
+
 
 
 const pendingInvitations = invitations.filter(
@@ -151,6 +167,45 @@ const pendingInvitations = invitations.filter(
 
 const acceptedInvitations = invitations.filter(
   invitation => invitation.status === "ACCEPTED"
+);
+
+const createdMeetings = invitations.filter(
+  invitation => invitation.status === "MEETING_CREATOR"
+);
+
+const cancelledMeetings = invitations.filter(
+    i => i.status === "CANCELLED" || i.status === "DROPPED"
+);
+
+const meetingTabs = [
+  {
+    id: "PENDING",
+    label: "Oczekujące zaproszenia",
+    icon: "📩",
+    items: pendingInvitations
+  },
+  {
+    id: "ACCEPTED",
+    label: "Zaakceptowane spotkania",
+    icon: "🚴",
+    items: acceptedInvitations
+  },
+  {
+    id: "MEETING_CREATOR",
+    label: "Moje spotkania",
+    icon: "📅",
+    items: createdMeetings
+  },
+    {
+    id: "CANCELLED",
+    label: "Nieaktualne Spotkania",
+    icon: "📅",
+    items: cancelledMeetings
+  }
+];
+
+const currentTab = meetingTabs.find(
+  tab => tab.id === activeMeetingTab
 );
  
 
@@ -240,132 +295,7 @@ useEffect(() => {
 }, [selectedInvitation]);
 
 
-  //   useEffect(() => {
-  // async function load() {
-  //   const comments = await getAllComments(posts);
-  //   setAllComments(comments);
-  // }
-
-//   if (posts.length > 0) {
-//     load();
-//   }
-// }, [posts]);
-
-//   async function getAllComments(posts) {
-//   const results = await Promise.all(
-//     posts.map(async (post) => {
-//       const res = await fetch(
-//         `${API_URL}/api/Posts/${post.id}/comments`
-//       );
-
-//       if (!res.ok) return [];
-
-//       const data = await res.json();
-// return (data.$values || data).map(comment => ({
-//   ...comment,
-//   postId: post.id,
-//   postTitle: post.title
-// }));    })
-//   );
-
-//   // spłaszczamy tablicę
-//   return results.flat();
-// }
-
-
-
-  // render pojedynczego elementu
-//   const Row = ({ index, style, filteredPosts, navigate }) => {
-//     const post = filteredPosts[index];
-
-//     return(
-//       // <div style={style} className={ styles.postItem}>
-//         <div>
-//         <h3>{post.title} - {post.authorLogin} </h3>
-
-//  <div className={styles.tagsContainer}>
-//         {post.tags?.map(tag => (
-//           <span key={tag} className={styles.tag}>
-//             #{tag}
-//           </span>
-//         ))}
-//       </div>
-
-
-//         <div
-//       dangerouslySetInnerHTML={{
-//         __html: post.contentSnippet
-//       }}
-//     />
-//     <div className={styles.buttonContainer}>
-    
-
-//        <button 
-//          className={styles.removeBtn}
-//            onClick={async () =>  {
   
-//      const confirmed = window.confirm(
-//     "Czy na pewno chcesz usunąć ten komentarz?"
-//   );
-
-//   if (!confirmed) return;
-
-//   try {
-//     await removePost(post.id);
-
-//     setPosts(prev =>
-//       prev.filter(c => c.id !== post.id)
-//     );
-
-//   } catch(err) {
-//     console.error(err);
-//   }
-// }}
-//           >
-//         Usuń Post
-//       </button>
-
-//       </div>
-//       </div>
-//     );
-
-//   };
-
-
-// const Row = ({ index, style, users }) => {
-//   const user = users[index];
-
-//   return (
-//     <div style={style} className={styles.postItem}>
-//       <h3>{user.username} - {user.email}</h3>
-//       <h4>{user.accountCreationDate}</h4>
-//       <button 
-//          className={styles.removeBtn}
-//            onClick={async () =>  {
-  
-//      const confirmed = window.confirm(
-//     "Czy na pewno chcesz usunąć tego użytkownika?"
-//   );
-
-//   if (!confirmed) return;
-
-//   // try {
-//   //   await removeComment(comment.postId, comment.id);
-
-//   //   setAllComments(prev =>
-//   //     prev.filter(c => c.id !== comment.id)
-//   //   );
-
-//   // } catch(err) {
-//   //   console.error(err);
-  
-// }}
-//           >
-//         Usuń Konto
-//       </button>
-//     </div>
-//   );
-// };
 const AdminMessageRow = ({ index, style, messages, onSelect }) => {
   const message = messages[index];
 
@@ -535,7 +465,7 @@ return (
 
   <div className={styles.adminMessageDivider}></div>
 </div>
-      <div className={styles.adminMessagePopupFooter}>
+ <div className={styles.adminMessagePopupFooter}>
         <button
           type="button"
           onClick={() => setSelectedAdminMessage(null)}
@@ -547,6 +477,8 @@ return (
     </div>
   </div>
 )}
+
+     
 
 
 
@@ -587,26 +519,28 @@ return (
             : "Brak informacji"}
         </p>
 
-       <div className={styles.trackPreview}>
-  <strong>Szlak:</strong>
+    <div className={styles.trackPreview}>
+  <strong>Szlak spotkania:</strong>
 
-  {selectedInvitation.trackDeletedByAdmin ? (
+  {loadingParticipants ? (
+    <p>Ładowanie szlaku...</p>
+  ) : selectedInvitation.trackDeletedByAdmin ? (
     <p>
       Szlak przypisany do tego spotkania został usunięty
       przez administrację.
     </p>
-  ) : selectedInvitation.trackId ? (
+  ) : meetingDetails?.trackId != null ? (
     <>
-      <p>{selectedInvitation.track_name}</p>
+      <p>{selectedInvitation.track_name || "Szlak spotkania"}</p>
 
       <a
-        href={`${API_URL}/tracks/${selectedInvitation.trackId}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={styles.trackLink}
-      >
-        Zobacz trasę →
-      </a>
+  href={`/tracks/${meetingDetails.trackId}`}
+  target="_blank"
+  rel="noopener noreferrer"
+  className={styles.trackLink}
+>
+  Zobacz szlak →
+</a>
     </>
   ) : (
     <p>Nie przypisano szlaku.</p>
@@ -707,8 +641,12 @@ return (
                   await acceptInvitation(selectedInvitation.id);
 
                   setInvitations(prev =>
-                    prev.filter(i => i.id !== selectedInvitation.id)
-                  );
+  prev.map(i =>
+    i.id === selectedInvitation.id
+      ? { ...i, status: "ACCEPTED" }
+      : i
+  )
+);
 
                   setSelectedInvitation(null);
                 } catch (err) {
@@ -742,6 +680,67 @@ return (
             </button>
           </>
         )}
+
+
+
+{/* Anulowanie spotkania przez organizatora */}
+{selectedInvitation.status === "MEETING_CREATOR" && (
+  <button
+    type="button"
+    className={styles.rejectBtn}
+    onClick={async () => {
+      if (!window.confirm("Czy na pewno chcesz anulować spotkanie?")) {
+        return;
+      }
+
+      try {
+        await cancelMeeting(selectedInvitation.meetingID);
+
+        setInvitations(prev =>
+          prev.filter(i =>
+            i.meetingID !== selectedInvitation.meetingID
+          )
+        );
+
+        setSelectedInvitation(null);
+      } catch (err) {
+        console.error(err);
+        alert("Nie udało się anulować spotkania.");
+      }
+    }}
+  >
+    ✕ Anuluj spotkanie
+  </button>
+)}
+
+{/* Rezygnacja uczestnika */}
+{selectedInvitation.status === "ACCEPTED" && (
+  <button
+    type="button"
+    className={styles.rejectBtn}
+    onClick={async () => {
+      if (!window.confirm("Czy na pewno chcesz zrezygnować ze spotkania?")) {
+        return;
+      }
+
+      try {
+        await dropMeeting(selectedInvitation.id);
+
+        setInvitations(prev =>
+          prev.filter(i => i.id !== selectedInvitation.id)
+        );
+
+        setSelectedInvitation(null);
+      } catch (err) {
+        console.error(err);
+        alert("Nie udało się zrezygnować ze spotkania.");
+      }
+    }}
+  >
+    ✕ Zrezygnuj ze spotkania
+  </button>
+)}
+
 
         <button
           type="button"
@@ -816,91 +815,79 @@ return (
     </section>
 
 
-    {/* Zaproszenia */}
-    <section className={styles.dashboardSection}>
-
-      <div className={styles.sectionHeader}>
-        <div>
-          <h2>Oczekujące zaproszenia</h2>
-          <p>
-            Tutaj znajdziesz zaproszenia od innych użytkowników.
-          </p>
-        </div>
-
-        {pendingInvitations.length > 0 && (
-  <span className={styles.counter}>
-    {pendingInvitations.length}
-  </span>
-)}
-      </div>
 
 
-      <div className={styles.invitationsList}>
 
-  {pendingInvitations.length === 0 ? (
-  <div className={styles.emptyBox}>
-    <span className={styles.emptyIcon}>📭</span>
-    <h3>Brak oczekujących zaproszeń</h3>
-    <p>Nie masz obecnie żadnych nowych zaproszeń.</p>
-  </div>
-) : (
-  <List
-    rowComponent={Row}
-    rowCount={pendingInvitations.length}
-    rowHeight={170}
-    height={Math.min(pendingInvitations.length * 170, 450)}
-    width="100%"
-    rowProps={{
-      invitations: pendingInvitations,
-      onSelect: setSelectedInvitation
-    }}
-  />
-)}
 
-      </div>
-
-    </section>
 
     <section className={styles.dashboardSection}>
 
   <div className={styles.sectionHeader}>
     <div>
-      <h2>Zaakceptowane spotkania</h2>
-      <p>Spotkania, w których bierzesz udział.</p>
+      <h2>Spotkania rowerowe</h2>
+      <p>Zarządzaj swoimi spotkaniami i zaproszeniami.</p>
     </div>
-
-    {acceptedInvitations.length > 0 && (
-      <span className={styles.counter}>
-        {acceptedInvitations.length}
-      </span>
-    )}
   </div>
 
-  <div className={styles.invitationsList}>
+  {/* Zakładki */}
+  <div className={styles.meetingTabs}>
 
-    {acceptedInvitations.length === 0 ? (
-      <div className={styles.emptyBox}>
-        <span className={styles.emptyIcon}>🚴</span>
-        <h3>Brak zaakceptowanych spotkań</h3>
-        <p>Nie zaakceptowałeś jeszcze żadnego zaproszenia.</p>
-      </div>
-    ) : (
+    {meetingTabs.map(tab => (
+      <button
+        key={tab.id}
+        type="button"
+        className={`${styles.meetingTab} ${
+          activeMeetingTab === tab.id
+            ? styles.activeMeetingTab
+            : ""
+        }`}
+        onClick={() => setActiveMeetingTab(tab.id)}
+      >
+        {tab.icon} {tab.label}
+
+        <span className={styles.tabCounter}>
+          {tab.items.length}
+        </span>
+      </button>
+    ))}
+
+  </div>
+
+  {/* Aktualnie wybrana lista */}
+<div className={styles.invitationsList}>
+  {currentTab.items.length === 0 ? (
+    <div className={styles.emptyBox}>
+      <span className={styles.emptyIcon}>
+        {currentTab.icon}
+      </span>
+
+      <h3>Brak spotkań</h3>
+      <p>Brak elementów w tej kategorii.</p>
+    </div>
+  ) : (
+    <div className={styles.invitationsScroll}>
       <List
         rowComponent={Row}
-        rowCount={acceptedInvitations.length}
-        rowHeight={170}
-        height={Math.min(acceptedInvitations.length * 170, 450)}
-        width="100%"
+        rowCount={currentTab.items.length}
+        rowHeight={150}
         rowProps={{
-          invitations: acceptedInvitations,
+          invitations: currentTab.items,
           onSelect: setSelectedInvitation
         }}
+        style={{ height: 400, width: "100%" }}
       />
-    )}
-
-  </div>
+    </div>
+  )}
+</div>
 
 </section>
+
+
+
+
+
+
+
 
   </div>
 );

@@ -78,6 +78,55 @@ export async function apiRequest(path, options = {}) {
 }
 
 
+export async function cancelMeeting(meetingId) {
+
+  const token = JSON.parse(
+    localStorage.getItem("token")
+  ).accessToken;
+
+  const response = await fetch(
+    `${API_URL}/api/meetings/cancel/${meetingId}`,
+    {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error("Nie udało się anulować spotkania.");
+  }
+
+  return true;
+}
+
+
+export async function dropMeeting(invitationId) {
+
+  const token = JSON.parse(
+    localStorage.getItem("token")
+  ).accessToken;
+
+  const response = await fetch(
+    `${API_URL}/api/meetings/drop/${invitationId}`,
+    {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error("Nie udało się zrezygnować ze spotkania.");
+  }
+
+  return true;
+}
+
 export async function getAdminMEssages() {
   const data = await apiRequest("/api/user/getAdminMessages");
   return Array.isArray(data) ? data : data?.$values || [];

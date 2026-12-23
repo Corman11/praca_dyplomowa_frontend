@@ -94,12 +94,14 @@ const handleSubmit = async (e) => {
       throw new Error("Błąd podczas tworzenia spotkania");
     }
 
-    const result = await response.json();
+    const responseText = await response.text();
 
-    console.log("Spotkanie utworzone:", result);
+console.log("Odpowiedź backendu:", responseText);
 
-    alert("Spotkanie zostało utworzone!");
-    onClose();
+console.log("Spotkanie utworzone!");
+
+alert("Spotkanie zostało utworzone!");
+onClose();
 
   } catch (error) {
     console.error(error);
@@ -186,6 +188,8 @@ const TrackRow = ({ index, style, tracks }) => {
       <h3>{user.name} - {user.email}</h3>
       <h4>{user.accountCreationDate}</h4>
       <button 
+          type="button"
+
          className={styles.removeBtn}
           onClick={() => inviteUser(user)}
           >

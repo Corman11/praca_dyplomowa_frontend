@@ -8,6 +8,8 @@ import BikeRouteMap from "./OpenStreetMap";
 
 import { API_URL } from '../config';
 
+import { useNavigate } from 'react-router-dom';
+
 
 
 import { getUsersMeeting } from '../RestApiRequests';
@@ -19,6 +21,8 @@ export default function TrackCreation({ onClose }) {
   const [invitedUsers, setInvitedUsers] = useState([]);
 
   const [routeGeometry, setRouteGeometry] = useState(null);
+
+  const navigate = useNavigate();
 
 const [users, setUsers] = useState([]);
 
@@ -141,9 +145,11 @@ const handleImagesChange = (e) => {
 
     //  const result = await response.json();
 
-      console.log("Szlak utworzony:");
+      const result = await response.json();
 
-      onClose();
+console.log("Utworzony szlak:", result);
+
+navigate(`/tracks/${result.id}`);
 
     } catch (error) {
       console.error(error);

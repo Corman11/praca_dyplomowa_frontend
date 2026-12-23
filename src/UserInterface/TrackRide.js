@@ -350,6 +350,50 @@ const [startMessage, setStartMessage] = useState(
 
 
 
+  useEffect(() => {
+  if (!track || !userPosition || rideFinished) {
+    return;
+  }
+
+  const coordinates = parseRouteCoordinates(track.coordinates);
+
+  if (coordinates.length === 0) {
+    return;
+  }
+
+  const startPosition = coordinates[0];
+  const endPosition = coordinates[coordinates.length - 1];
+
+  // Użytkownik jeszcze nie rozpoczął jazdy
+  if (!rideStarted) {
+    const distanceToStart = calculateDistance(
+      userPosition,
+      startPosition
+    );
+
+    if (distanceToStart <= START_RADIUS) {
+      setRideStarted(true);
+      setStartMessage("Jazda szlakiem rozpoczęta!");
+    }
+
+    return;
+  }
+
+  // Użytkownik rozpoczął jazdę – sprawdzamy metę
+  const distanceToFinish = calculateDistance(
+    userPosition,
+    endPosition
+  );
+
+  if (distanceToFinish <= FINISH_RADIUS) {
+    setRideFinished(true);
+    setStartMessage("Jazda szlakiem zakończona!");
+  }
+
+}, [track, userPosition, rideStarted, rideFinished]);
+
+
+
   if (loading) {
     return <p>Ładowanie szlaku...</p>;
   }
@@ -478,6 +522,16 @@ console.log("USER POSITION:", userPosition);
                   </strong>
                 </p>
               )}
+
+              <p>
+  <strong>Status jazdy:</strong>{" "}
+
+  {!rideStarted && "Oczekiwanie na rozpoczęcie jazdy"}
+
+  {rideStarted && !rideFinished && "Jazda rozpoczęta"}
+
+  {rideFinished && "Jazda zakończona"}
+</p>
 
             </div>
           )}
