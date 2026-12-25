@@ -18,6 +18,10 @@ export default function TrackPreview() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  const [comments, setComments] = useState([]);
+const [commentsLoading, setCommentsLoading] = useState(true);
+const [commentsError, setCommentsError] = useState(null);
+
 
   const [ratingSubmitting, setRatingSubmitting] = useState(false);
 
@@ -37,8 +41,9 @@ const renderStars = (rating) => {
 
  let data = [1, 2, 3, 4, 5];
   const [rating, setRating] = useState(0);
+  const [comment, setComment] = useState("");
 
-const sendRating = async (trackId, rating) => {
+const sendRating = async (trackId, rating, comment) => {
   try {
     const tokenData = JSON.parse(localStorage.getItem("token"));
 
@@ -54,13 +59,18 @@ const sendRating = async (trackId, rating) => {
           "Content-Type": "application/json",
           Authorization: `Bearer ${tokenData.accessToken}`,
         },
-        body: JSON.stringify(  rating  ),
+        body: JSON.stringify({
+          rating: rating,
+          comment: comment.trim(),
+        }),
       }
     );
 
     if (!response.ok) {
       const errorMessage = await response.text();
-      throw new Error(errorMessage || "Nie udało się zapisać oceny");
+      throw new Error(
+        errorMessage || "Nie udało się zapisać oceny"
+      );
     }
 
     return true;
@@ -76,29 +86,70 @@ const refreshTrack = async () => {
 };
 
 const handleSendRating = async () => {
-    if (rating === 0) return;
+  if (rating === 0 || ratingSubmitting) return;
 
+  try {
+    setRatingSubmitting(true);
+
+    await sendRating(track.id, rating, comment);
+
+    const updatedTrack = await getTrackPreview(id);
+    setTrack(updatedTrack);
+
+    setRating(0);
+    setComment("");
+
+  } catch (error) {
+    console.error("Nie udało się zapisać oceny:", error);
+  } finally {
+    setRatingSubmitting(false);
+  }
+};
+useEffect(() => {
+  if (!id) return;
+
+  const fetchComments = async () => {
     try {
-        setRatingSubmitting(true);
+      setCommentsLoading(true);
+      setCommentsError(null);
 
-        // 1. Wysyłamy ocenę do backendu
-        await sendRating(track.id, rating);
+      const tokenData = JSON.parse(
+        localStorage.getItem("token")
+      );
 
-        // 2. Pobieramy ponownie aktualne dane szlaku
-        const updatedTrack = await getTrackPreview(id);
+      if (!tokenData?.accessToken) {
+        throw new Error("Brak tokenu autoryzacyjnego");
+      }
 
-        // 3. Aktualizujemy stan komponentu
-        setTrack(updatedTrack);
+      const response = await fetch(
+        `${API_URL}/api/tracks/getComments/${id}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${tokenData.accessToken}`,
+          },
+        }
+      );
 
-        // 4. Zerujemy wybrane gwiazdki
-        setRating(0);
+      if (!response.ok) {
+        throw new Error("Nie udało się pobrać opinii");
+      }
+
+      const data = await response.json();
+
+      setComments(data);
 
     } catch (error) {
-        console.error("Nie udało się zapisać oceny:", error);
+      console.error("Błąd pobierania opinii:", error);
+      setCommentsError("Nie udało się pobrać opinii.");
     } finally {
-        setRatingSubmitting(false);
+      setCommentsLoading(false);
     }
-};
+  };
+
+  fetchComments();
+}, [id]);
 
   useEffect(() => {
     if (!id) {
@@ -249,29 +300,60 @@ const handleSendRating = async () => {
 
         <div className={styles.card}>
 
-    <h2>Ocena: {renderStars(track.rating || 0)}</h2>
+    <div className={styles.card}>
+  <h2>Ocena: {renderStars(track.rating || 0)}</h2>
 
-     <h2>Podaj ocenę</h2>
+  <h2>Podaj ocenę</h2>
 
-    <div className={styles.stars}>
-      {data.map((_, index) => {
-        const starIndex = index + 1;
+  <div className={styles.stars}>
+    {data.map((_, index) => {
+      const starIndex = index + 1;
 
-        return (
-          <button className={styles.starbutton} key={starIndex} onClick={() => setRating(starIndex)}>
-            {starIndex <= rating ? "★" : "☆"}
-          </button>
-        );
-      })}
+      return (
+        <button
+          type="button"
+          className={styles.starbutton}
+          key={starIndex}
+          onClick={() => setRating(starIndex)}
+          disabled={ratingSubmitting}
+        >
+          {starIndex <= rating ? "★" : "☆"}
+        </button>
+      );
+    })}
+  </div>
 
-      <button
-    type="button"
-    disabled={rating === 0 || ratingSubmitting}
-    onClick={handleSendRating}
->
-    {ratingSubmitting ? "Zapisywanie..." : "Wyślij ocenę"}
-</button>
-    </div>
+  <div className={styles.commentSection}>
+    <label htmlFor="trackComment">
+      Twoja opinia o szlaku
+    </label>
+
+    <textarea
+      id="trackComment"
+      className={styles.commentInput}
+      placeholder="Napisz opinię o szlaku (opcjonalnie)..."
+      value={comment}
+      onChange={(e) => setComment(e.target.value)}
+      maxLength={150}
+      rows={4}
+      disabled={ratingSubmitting}
+    />
+
+    <span className={styles.charCounter}>
+      {comment.length}/150
+    </span>
+
+    <button
+      type="button"
+      disabled={rating === 0 || ratingSubmitting}
+      onClick={handleSendRating}
+    >
+      {ratingSubmitting
+        ? "Zapisywanie..."
+        : "Wyślij ocenę i opinię"}
+    </button>
+  </div>
+</div>
 
 
 
@@ -327,6 +409,57 @@ const handleSendRating = async () => {
           <div className={styles.mapWrapper}>
             <TrackMap coordinates={track.coordinates} />
           </div>
+
+          <div className={styles.commentsCard}>
+
+  <h2>Opinie użytkowników</h2>
+
+  {commentsLoading ? (
+    <p>Ładowanie opinii...</p>
+
+  ) : commentsError ? (
+    <p>{commentsError}</p>
+
+  ) : comments.length === 0 ? (
+    <p>Brak opinii o tym szlaku.</p>
+
+  ) : (
+    <div className={styles.commentsList}>
+
+      {comments.map((comment, index) => (
+        <div key={index} className={styles.commentItem}>
+
+          <div className={styles.commentHeader}>
+
+            <div className={styles.commentAuthor}>
+              <i className="fas fa-user-circle"></i>
+
+              <strong>{comment.author}</strong>
+            </div>
+
+            <span className={styles.commentDate}>
+              {comment.date
+                ? new Date(comment.date).toLocaleDateString("pl-PL")
+                : ""}
+            </span>
+
+          </div>
+
+          <div className={styles.commentStars}>
+            {renderStars(comment.rating)}
+          </div>
+
+          <p className={styles.commentText}>
+            {comment.text}
+          </p>
+
+        </div>
+      ))}
+
+    </div>
+  )}
+
+</div>
 
         </section>
 

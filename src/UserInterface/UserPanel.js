@@ -267,10 +267,16 @@ useEffect(() => {
       console.log("Meeting details JSON:", JSON.stringify(data, null, 2));
 
 
-      if (!cancelled) {
-        setMeetingDetails(data);
-        setParticipants(data.participants || []);
-      }
+     if (!cancelled) {
+  setMeetingDetails(data);
+
+  const filteredParticipants = (data.participants || []).filter(
+    participant =>
+      participant.username !== data.organizerName
+  );
+
+  setParticipants(filteredParticipants);
+}
 
     } catch (err) {
       console.error("Błąd pobierania spotkania:", err);
@@ -514,8 +520,8 @@ return (
 
         <p>
           <strong>Data i godzina:</strong>{" "}
-          {selectedInvitation.time
-            ? new Date(selectedInvitation.time).toLocaleString("pl-PL")
+          {selectedInvitation.dateTime
+            ? new Date(selectedInvitation.dateTime).toLocaleString("pl-PL")
             : "Brak informacji"}
         </p>
 
@@ -604,7 +610,7 @@ return (
           key={participant.userId}
           className={styles.participantItem}
         >
-          <span>👤 {participant.username}</span>
+          <span>👤 {participant.username} | </span>
 
           <span
             className={

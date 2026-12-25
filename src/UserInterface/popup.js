@@ -112,8 +112,18 @@ onClose();
     useEffect(() => {
         getUsersMeeting()
           .then(data => {
-          setUsers(data.$values || data)})
+
+              console.log("JSON z getUsersMeeting:", data);
+
+      console.log(
+        "Pełny JSON użytkowników:",
+        JSON.stringify(data, null, 2)
+      );
+      
+          setUsers(data.$values || data);})
           .catch(err => console.error(err));
+
+          
 
          
       }, []);
@@ -185,8 +195,12 @@ const TrackRow = ({ index, style, tracks }) => {
 
   return (
     <div style={style} className={styles.postItem}>
+<i 
+      className="fas fa-user-plus"
+      style={{ fontSize: "24px", color: "#3498db" }}
+    ></i>
+
       <h3>{user.name} - {user.email}</h3>
-      <h4>{user.accountCreationDate}</h4>
       <button 
           type="button"
 

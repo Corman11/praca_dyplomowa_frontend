@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import TrackFinishedPopup from "./trackFinishPopup";
 import {
   MapContainer,
   TileLayer,
@@ -531,6 +532,13 @@ console.log("USER POSITION:", userPosition);
   {rideStarted && !rideFinished && "Jazda rozpoczęta"}
 
   {rideFinished && "Jazda zakończona"}
+
+  {rideFinished && (
+  <TrackFinishedPopup
+    track={track}
+    onBack={() => navigate(`/tracks/${id}`)}
+  />
+)}
 </p>
 
             </div>

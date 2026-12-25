@@ -87,6 +87,15 @@ const [filters, setFilters] = useState(() => {
       };
 });
 
+      //Wyświetlanie gwiazdek
+const renderStars = (rating) => {
+  return Array.from({ length: 5 }, (_, i) => (
+    <span key={i}>
+      {i < Math.round(rating) ? "★" : "☆"}
+    </span>
+  ));
+};
+
 useEffect(() => {
   sessionStorage.setItem("communityFilters", JSON.stringify(filters));
 }, [filters]);
@@ -266,8 +275,11 @@ const TrackRow = ({ index, style, tracks }) => {
       >
         <div className={styles.trackHeader}>
           <h3>{track.name}</h3>
+          
+
 
           <span className={styles.trackType}>
+            
             {track.track_type}
           </span>
         </div>
@@ -275,6 +287,7 @@ const TrackRow = ({ index, style, tracks }) => {
         <p className={styles.trackAuthor}>
           Autor: <strong>{track.creator_name}</strong>
         </p>
+        <h2>Ocena: {renderStars(track.rating || 0)}</h2>
 
         <p className={styles.trackDescription}>
           {track.description || 'Brak opisu trasy.'}

@@ -32,7 +32,7 @@ return (
     <nav className={styles.navbar}>
         <div className={styles.left}>
             <Link to="/" className={styles.logo} onClick={closeMenu}>
-                Aplikacja SZLAKI ROWEROWE
+                BIKERIDE PBŚ
             </Link>
         </div>
 
@@ -52,8 +52,8 @@ return (
                 <>
                     <div className={styles.center}>
                         <Link to="/me" onClick={closeMenu}>Mój Profil</Link>
-                        <Link to="/community" onClick={closeMenu}>Społeczność</Link>
-                        <Link to="/my-tacks" onClick={closeMenu}>Twoje Trasy</Link>
+                        <Link to="/community" onClick={closeMenu}>Lista tras</Link>
+                        {/* <Link to="/my-tacks" onClick={closeMenu}>Twoje Trasy</Link> */}
                         <Link to="/track-create" onClick={closeMenu}>
                             Tworzenie nowej Trasy
                         </Link>

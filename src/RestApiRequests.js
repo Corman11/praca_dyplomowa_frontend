@@ -46,24 +46,33 @@ async function refreshAccessToken() {
   return refreshPromise;
 }
 
+
 export async function apiRequest(path, options = {}) {
   const tokens = getStoredTokens();
   let accessToken = tokens?.accessToken;
 
-  const run = (jwt) =>
-    fetch(`${API_URL}${path}`, {
+  const run = (jwt) => {
+    const headers = {
+      ...(options.headers || {}),
+      ...(jwt ? { Authorization: `Bearer ${jwt}` } : {})
+    };
+
+    // Nie ustawiaj Content-Type dla FormData.
+    if (!(options.body instanceof FormData)) {
+      headers['Content-Type'] = 'application/json';
+    }
+
+    return fetch(`${API_URL}${path}`, {
       ...options,
-      headers: {
-        'Content-Type': 'application/json',
-        ...(options.headers || {}),
-        ...(jwt ? { Authorization: `Bearer ${jwt}` } : {})
-      }
+      headers
     });
+  };
 
   let response = await run(accessToken);
 
   if (response.status === 401 && tokens?.refreshToken) {
     accessToken = await refreshAccessToken();
+
     if (accessToken) {
       response = await run(accessToken);
     }
@@ -74,8 +83,23 @@ export async function apiRequest(path, options = {}) {
     throw new Error(`Fetch failed: ${response.status} ${errorText}`);
   }
 
+  // Endpoint nie zwraca treści.
+  if (
+    options.responseType === 'void' ||
+    response.status === 204
+  ) {
+    return true;
+  }
+
+  // Odpowiedź tekstowa.
+  if (options.responseType === 'text') {
+    return response.text();
+  }
+
+  // Domyślnie JSON.
   return response.json();
 }
+
 
 
 export async function cancelMeeting(meetingId) {

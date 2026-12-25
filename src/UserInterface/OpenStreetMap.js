@@ -141,6 +141,16 @@ function MapClick({ onSelect }) {
   return null;
 }
 
+function UpdateMapCenter({ center }) {
+  const map = useMap();
+
+  useEffect(() => {
+    map.setView(center, 13);
+  }, [center, map]);
+
+  return null;
+}
+
 // --------------------------------------------------
 // DOPASOWANIE MAPY DO TRASY
 // --------------------------------------------------
@@ -178,6 +188,24 @@ export default function BikeRouteMap({ onRouteChange }) {
   const [loading, setLoading] = useState(false);
 
   const [error, setError] = useState(null);
+
+  const [mapCenter, setMapCenter] = useState([53.4285, 14.5528]);
+
+useEffect(() => {
+  if (!navigator.geolocation) return;
+
+  navigator.geolocation.getCurrentPosition(
+    (position) => {
+      setMapCenter([
+        position.coords.latitude,
+        position.coords.longitude,
+      ]);
+    },
+    (error) => {
+      console.log("Nie udało się pobrać lokalizacji:", error);
+    }
+  );
+}, []);
 
   // Klucz API (Create React App)
   const ORS_API_KEY =
@@ -510,12 +538,13 @@ const coordinates = orderedPoints.map(
       {/* MAPA */}
 
       <MapContainer
-        center={[53.014, 18.606]}
-        zoom={13}
-        style={{
-          height: "600px",
-          width: "100%",
-        }}
+  center={mapCenter}
+  zoom={13}
+  style={{
+    height: "600px",
+    width: "100%",
+  }}
+><UpdateMapCenter center={mapCenter} />
       >
 
         <TileLayer

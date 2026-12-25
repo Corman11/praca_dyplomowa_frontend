@@ -8,8 +8,11 @@ import './App.css';
 import AdminLayout from './Layouts/AdminLayout';
 
 import AdminPanel from './AdminView/AdminPanel';
+import AdminComments from './AdminView/AdminPanelComments';
 import GlobalAnnounce from './AdminView/GlobalAnnounce';
 import ApprovePhotosPanel from './AdminView/ApprovePhotosPanel';
+import AdminPanelTracks from './AdminView/AdminPanelTracks';
+import AdminTrackView from './AdminView/AdminTrackView'
 
 
 import UserPanel from './UserInterface/UserPanel';
@@ -17,6 +20,7 @@ import TrackCreation from './UserInterface/TrackCreation';
 import Community from './UserInterface/Community'; 
 import TrackPreview from './UserInterface/TrackPreview'; 
 import TrackRide from './UserInterface/TrackRide';
+
 
 // import PostsHistory from './AdminView/PostsHistory';
 // import CreatePost from './AdminView/CreatePost';
@@ -75,8 +79,13 @@ function App() {
               }
             >
               <Route path="users" element={<AdminPanel />} />
-                            <Route path="photos" element={<ApprovePhotosPanel />} />
-                                          <Route path="announce" element={<GlobalAnnounce />} />
+              <Route path="comments" element={<AdminComments />} />
+              <Route path="photos" element={<ApprovePhotosPanel />} />
+              <Route path="tracks" element={<AdminPanelTracks />} />
+
+              <Route path="announce" element={<GlobalAnnounce />} />
+                     <Route path="tracks/:id" element={<AdminTrackView />} />
+
 
 
               {/* <Route path="posts" element={<PostsHistory />} />
